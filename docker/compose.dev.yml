@@ -45,6 +45,7 @@ services:
       - '8000:8000'
     volumes:
       - ../backend:/opt/app/backend
+      - ../tests/backend:/opt/app/tests/backend:ro
     depends_on:
       postgres:
         condition: service_healthy

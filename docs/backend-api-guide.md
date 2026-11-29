@@ -936,13 +936,13 @@ Use `suggested_duration_minutes` from the detail response to pre-fill `ends_at`.
 
 ### 11.3 Maintaining the attraction list
 
-Attractions are maintained in [backend/data/attractions.json](../backend/data/attractions.json)
+Attractions are maintained in [tests/backend/data/attractions.json](../tests/backend/data/attractions.json)
 and loaded with the seed script. It can be run again safely:
 
 ```sh
-uv run --project backend python backend/scripts/seed_attractions.py
+uv run --project backend python tests/backend/scripts/seed_attractions.py
 # In the Docker development setup:
-docker exec group-travel-planner-backend-1 python backend/scripts/seed_attractions.py
+docker exec group-travel-planner-backend-1 python tests/backend/scripts/seed_attractions.py
 ```
 
 Each entry requires `name`, `latitude`, `longitude` and `summary`. Optional

@@ -70,7 +70,7 @@ class AttractionFields(BaseModel):
 
 
 class AttractionSeed(AttractionFields):
-    """One entry in backend/data/attractions.json. Set is_active false to hide it."""
+    """One entry in tests/backend/data/attractions.json. Set is_active false to hide it."""
 
     is_active: bool = True
 

@@ -61,7 +61,7 @@ class AttractionService:
     def seed(self, file: AttractionSeedFile) -> SeedResult:
         """Create or update attractions matched by case-insensitive name and city.
 
-        Used by scripts/seed_attractions.py; there is no HTTP route. Raises
+        Used by tests/backend/scripts/seed_attractions.py; there is no HTTP route. Raises
         ValueError for duplicates in the file or a conflicting concurrent write.
         """
         keys = [natural_key(item.name, item.city) for item in file.attractions]

@@ -1,7 +1,7 @@
 """Take administrator features offline: drop users.is_admin.
 
-Attractions are now maintained only through backend/data/attractions.json and
-scripts/seed_attractions.py. Downgrading restores the column with every user
+Attractions are now maintained only through tests/backend/data/attractions.json and
+tests/backend/scripts/seed_attractions.py. Downgrading restores the column with every user
 set to non-administrator.
 """
 
