@@ -679,6 +679,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Attractions
+         * @description Map markers for active attractions, ordered by name.
+         *
+         *     Send all four bounds for the visible map area, or none of them. When
+         *     `min_lng` is greater than `max_lng` the area crosses the antimeridian.
+         *     `category` and `city` match case-insensitively; `q` searches name, city
+         *     and address. Results contain the short `summary` for the marker pop-up.
+         */
+        get: operations["list_attractions_api_v1_attractions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attractions/{attraction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Attraction
+         * @description Full introduction and visiting details for an active attraction.
+         *
+         *     Use `suggested_duration_minutes` and `typical_cost` to pre-fill a proposal.
+         */
+        get: operations["get_attraction_api_v1_attractions__attraction_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -911,6 +958,59 @@ export interface components {
             user_message: components["schemas"]["AiChatSharedMessageResponse"];
             assistant_message: components["schemas"]["AiChatSharedMessageResponse"];
         };
+        /** AttractionResponse */
+        AttractionResponse: {
+            /** Attraction Id */
+            attraction_id: number;
+            /** Name */
+            name: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Category */
+            category: string | null;
+            /** City */
+            city: string | null;
+            /** Summary */
+            summary: string;
+            /** Country */
+            country: string | null;
+            /** Address */
+            address: string | null;
+            /** Description */
+            description: string | null;
+            /** Image Url */
+            image_url: string | null;
+            /** Opening Hours */
+            opening_hours: string | null;
+            /** Suggested Duration Minutes */
+            suggested_duration_minutes: number | null;
+            /** Typical Cost */
+            typical_cost: string | null;
+            /** Currency */
+            currency: string | null;
+        };
+        /**
+         * AttractionSummaryResponse
+         * @description Lightweight map marker.
+         */
+        AttractionSummaryResponse: {
+            /** Attraction Id */
+            attraction_id: number;
+            /** Name */
+            name: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Category */
+            category: string | null;
+            /** City */
+            city: string | null;
+            /** Summary */
+            summary: string;
+        };
         /** CreateInvitationRequest */
         CreateInvitationRequest: {
             /** Email */
@@ -918,16 +1018,26 @@ export interface components {
             /** User Name */
             user_name?: string | null;
         };
-        /** CreateProposalRequest */
+        /**
+         * CreateProposalRequest
+         * @description Create a proposal at a curated attraction, a pinned place, or a named place.
+         *
+         *     With `attraction_id`, the server copies the attraction's coordinates; omit
+         *     `latitude`/`longitude`. `location` may be omitted or must equal the attraction
+         *     name, and omitted `title`, `description` and `estimated_cost` default to the
+         *     attraction's name, summary and typical cost (or 0). Without `attraction_id`,
+         *     `title`, `description`, `estimated_cost` and `location` are required, and a
+         *     pinned `latitude`/`longitude` pair is optional.
+         */
         CreateProposalRequest: {
             /** Title */
-            title: string;
+            title?: string | null;
             /** Description */
-            description: string;
+            description?: string | null;
             /** Estimated Cost */
-            estimated_cost: number | string;
+            estimated_cost?: number | string | null;
             /** Location */
-            location: string;
+            location?: string | null;
             /**
              * Starts At
              * Format: date-time
@@ -942,6 +1052,11 @@ export interface components {
             latitude?: number | null;
             /** Longitude */
             longitude?: number | null;
+            /**
+             * Attraction Id
+             * @description Active attraction selected on the map.
+             */
+            attraction_id?: number | null;
         };
         /** CreateTripRequest */
         CreateTripRequest: {
@@ -1029,6 +1144,8 @@ export interface components {
             latitude?: number | null;
             /** Longitude */
             longitude?: number | null;
+            /** Attraction Id */
+            attraction_id?: number | null;
             /**
              * Starts At
              * Format: date-time
@@ -1237,6 +1354,8 @@ export interface components {
             latitude?: number | null;
             /** Longitude */
             longitude?: number | null;
+            /** Attraction Id */
+            attraction_id?: number | null;
             /**
              * Starts At
              * Format: date-time
@@ -3455,6 +3574,94 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list_attractions_api_v1_attractions_get: {
+        parameters: {
+            query?: {
+                min_lat?: number | null;
+                max_lat?: number | null;
+                min_lng?: number | null;
+                max_lng?: number | null;
+                category?: string | null;
+                city?: string | null;
+                q?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttractionSummaryResponse"][];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Incomplete or invalid map bounds. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_attraction_api_v1_attractions__attraction_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attraction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttractionResponse"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Attraction not found or no longer available. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
