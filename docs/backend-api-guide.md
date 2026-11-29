@@ -841,12 +841,14 @@ session used by other tabs for the same API host.
 `POST /trips/{trip_id}/proposals` accepts optional `latitude` and `longitude` in
 decimal degrees. Send both as JSON numbers, omit both, or set both to `null`.
 Latitude must be within `[-90, 90]` and longitude within `[-180, 180]`.
-`location` remains required and supplies the venue label or address.
+Without `attraction_id`, `location` remains required and supplies the venue
+label or address. See section 11 for proposals created from a curated attraction.
 
 `GET /trips/{trip_id}/proposals` and `GET /trips/{trip_id}/itinerary` return
 the saved pair or `null` for both fields. An approved itinerary item uses its
 proposal's coordinates. Existing proposals and proposals created from chat
-drafts have `null` coordinates.
+drafts have `null` coordinates. Both responses also include `attraction_id`,
+or `null` when the proposal was not created from an attraction.
 
 ### Frontend implementation note
 
@@ -864,3 +866,96 @@ drafts have `null` coordinates.
    [ProposalCard.tsx](../frontend/src/pages/trip/ProposalCard.tsx), use the saved
    coordinates for a **View on map** link so travelers can check the venue
    before voting.
+
+## 11. Curated attractions
+
+The backend stores a curated list of popular attractions with coordinates and
+an introduction. Travelers see active attractions as map markers and can start
+a proposal from one. Both attraction routes are read-only and require the login
+cookie. There is no administrator role or attraction-editing API; the list is
+maintained through a data file (section 11.3).
+
+### 11.1 Map markers and details
+
+| Method | Path                           | Success                               |
+| ------ | ------------------------------ | ------------------------------------- |
+| GET    | `/attractions`                 | 200, array of markers ordered by name |
+| GET    | `/attractions/{attraction_id}` | 200, full attraction                  |
+
+`GET /attractions` query parameters, all optional:
+
+| Parameter                                  | Rules                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `min_lat`, `max_lat`, `min_lng`, `max_lng` | Visible map area. Send all four or none. If `min_lng` is greater than `max_lng`, the area crosses the antimeridian. |
+| `category`, `city`                         | Exact match, ignoring case                                                                                          |
+| `q`                                        | Substring of name, city or address, ignoring case                                                                   |
+| `limit`                                    | 1 to 200, default 100                                                                                               |
+
+Each marker contains `attraction_id`, `name`, `latitude`, `longitude`,
+`category`, `city` and `summary`. Show `summary` in the marker pop-up. The
+detail response adds `country`, `address`, `description`, `image_url`,
+`opening_hours`, `suggested_duration_minutes`, `typical_cost` (a decimal
+string) and `currency`. Deactivated attractions are not listed and return 404.
+
+### 11.2 Start a proposal
+
+`POST /trips/{trip_id}/proposals` supports three ways of choosing the place:
+
+| Case                      | Send                                                                                         | Server behavior                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Attraction from the map   | `attraction_id`, `starts_at`, `ends_at`; optionally `title`, `description`, `estimated_cost` | Copies the attraction's coordinates and name into the proposal |
+| Typed place with a pin    | `title`, `description`, `estimated_cost`, `location`, `latitude`, `longitude`, times         | Saves the pinned coordinates; `attraction_id` is `null`        |
+| Typed place without a pin | `title`, `description`, `estimated_cost`, `location`, times                                  | Coordinates and `attraction_id` are `null`                     |
+
+With `attraction_id`:
+
+- Do not send `latitude` or `longitude`; the request returns 422 if you do.
+  Coordinates are hidden from travelers and copied by the server.
+- Omit `location` or send exactly the attraction name. A different value
+  returns 422 for `location`. If the traveler edits the place name, submit the
+  typed-place case instead, optionally with the attraction's coordinates as a pin.
+- Omitted `title`, `description` and `estimated_cost` default to the
+  attraction's `name`, `summary` and `typical_cost` (0 if it has none).
+- An unknown or deactivated attraction returns 422 for `attraction_id`.
+- The coordinates are a snapshot. Later attraction edits or deactivation do
+  not change existing proposals.
+
+Without `attraction_id`, a missing `title`, `description`, `estimated_cost` or
+`location` returns 422 with that field in `loc`. Time rules are unchanged.
+Use `suggested_duration_minutes` from the detail response to pre-fill `ends_at`.
+
+#### Request example: from an attraction
+
+```json
+{
+  "attraction_id": 3,
+  "starts_at": "2030-07-12T10:00:00-04:00",
+  "ends_at": "2030-07-12T12:00:00-04:00"
+}
+```
+
+### 11.3 Maintaining the attraction list
+
+Attractions are maintained in [tests/backend/data/attractions.json](../tests/backend/data/attractions.json)
+and loaded with the seed script. It can be run again safely:
+
+```sh
+uv run --project backend python tests/backend/scripts/seed_attractions.py
+# In the Docker development setup:
+docker exec group-travel-planner-backend-1 python tests/backend/scripts/seed_attractions.py
+```
+
+Each entry requires `name`, `latitude`, `longitude` and `summary`. Optional
+fields are `city`, `country`, `address`, `category`, `description`,
+`image_url`, `opening_hours`, `suggested_duration_minutes` (1 to 1440),
+`typical_cost`, `currency` (three-letter code, stored in upper case) and
+`is_active` (default `true`). Blank optional text is stored as `null`.
+
+Entries are matched to existing rows by name and city, ignoring case and
+surrounding spaces. A matched row is replaced with the file's values, so an
+omitted optional field becomes `null`. To hide an attraction from travelers,
+set `"is_active": false` and run the script again; do not delete its entry,
+because proposals may still reference it. Two entries with the same name and
+city make the whole import fail without changes.
+
+Approximate prices in the seed file should be checked before production use.
