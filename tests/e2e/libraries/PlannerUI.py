@@ -874,10 +874,25 @@ class PlannerUI:
         )
         self._text("css=.trip-ticket__meta", f"Organized by {organizer}")
         self._count(f'css=.trip-ticket [title="{self.trip["timezone"]}"]', 1)
-        for date in (self.trip["start"], self.trip["end"]):
+        # The UI displays en-US month abbreviations regardless of the runner's locale.
+        months = [
+            "JAN",
+            "FEB",
+            "MAR",
+            "APR",
+            "MAY",
+            "JUN",
+            "JUL",
+            "AUG",
+            "SEP",
+            "OCT",
+            "NOV",
+            "DEC",
+        ]
+        for value in (self.trip["start"], self.trip["end"]):
+            date = datetime.fromisoformat(value)
             self._text(
-                "css=.trip-ticket__dates",
-                datetime.fromisoformat(date).strftime("%b %-d").upper(),
+                "css=.trip-ticket__dates", f"{months[date.month - 1]} {date.day}"
             )
 
     @keyword
