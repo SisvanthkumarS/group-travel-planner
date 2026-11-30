@@ -40,36 +40,48 @@ To check test definitions and keyword arguments without opening the application:
 uv run robot --dryrun --outputdir results/dryrun suites
 ```
 
+## Run on Windows, Linux, or macOS
+
+Use a runner for each operating system you want to test. Install the dependencies and Chromium on each runner using the setup commands above. The suite detects the host OS by default and records it as **Runner OS** in the Robot report.
+
+Set `TARGET_OS` to check that a CI job is running on the intended host. Accepted values are `auto` (default), `windows`, `linux`, and `macos`. An explicit mismatch fails suite setup before opening Chromium. You can also set the `E2E_TARGET_OS` environment variable. Each command below runs on its corresponding host from `tests/e2e`:
+
+```text
+uv run robot --variable TARGET_OS:windows --variable IGNORE_HTTPS_ERRORS:True --outputdir results/windows suites
+uv run robot --variable TARGET_OS:linux --variable IGNORE_HTTPS_ERRORS:True --outputdir results/linux suites
+uv run robot --variable TARGET_OS:macos --variable IGNORE_HTTPS_ERRORS:True --outputdir results/macos suites
+```
+
 ## Case coverage
 
-| ID | Behavior verified |
-| --- | --- |
-| TC01 | The organizer registers with valid credentials. |
-| TC02 | Member 1 sees the duplicate-email error, corrects the email, and registers. |
-| TC03 | Member 2's seven-character password fails validation. |
-| TC04 | The organizer signs in with an email address. |
-| TC05 | The organizer signs in with a username. |
-| TC06 | An incorrect password leaves the organizer signed out. |
-| TC07 | The organizer signs out, stays signed out after a refresh, signs back in, and creates Trip A. |
-| TC08 | An end date before the start date prevents Trip B from being created. |
-| TC09 | The organizer invites Member 1 to Trip A. Member 1 sees the pending invitation. |
-| TC10 | A second invitation to Member 1 for Trip A shows a duplicate-invitation error. |
-| TC11 | Inviting Member 2 by email shows that the recipient must register first. |
-| TC12 | Member 1 accepts the Trip A invitation and opens Proposals and Itinerary. |
-| TC13 | Member 1 declines the Trip B invitation. The invitation disappears and Trip B stays off the member's trip list. |
-| TC14 | Member 1 submits Proposal 1 and verifies its fields, Pending status, and absence of an open poll. |
-| TC15 | Proposal 2 fails validation when one randomly selected required field is empty. |
-| TC16 | Proposal 2 fails validation when the estimated cost is negative. |
-| TC17 | Proposal 2 fails validation when its start and end times are swapped. |
-| TC18 | The organizer opens the poll for Proposal 1 and votes Yes. Member 1 then signs in and votes Yes. |
-| TC19 | A poll deadline one hour in the past is rejected. Proposal 2 is still Pending after a refresh. |
-| TC20 | Member 1 sees that Proposal 2 is waiting for the organizer and cannot open the poll. |
-| TC21 | The organizer approves Proposal 2 after a tied vote. |
-| TC22 | The organizer rejects Proposal 3 after a tied vote. |
-| TC23 | Member 1 changes their vote from Yes to No. Proposal 4 is rejected with two No votes. |
-| TC24 | Member 1 verifies Trip A's details, organizer, and two travelers. |
+| ID   | Behavior verified                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
+| TC01 | The organizer registers with valid credentials.                                                                              |
+| TC02 | Member 1 sees the duplicate-email error, corrects the email, and registers.                                                  |
+| TC03 | Member 2's seven-character password fails validation.                                                                        |
+| TC04 | The organizer signs in with an email address.                                                                                |
+| TC05 | The organizer signs in with a username.                                                                                      |
+| TC06 | An incorrect password leaves the organizer signed out.                                                                       |
+| TC07 | The organizer signs out, stays signed out after a refresh, signs back in, and creates Trip A.                                |
+| TC08 | An end date before the start date prevents Trip B from being created.                                                        |
+| TC09 | The organizer invites Member 1 to Trip A. Member 1 sees the pending invitation.                                              |
+| TC10 | A second invitation to Member 1 for Trip A shows a duplicate-invitation error.                                               |
+| TC11 | Inviting Member 2 by email shows that the recipient must register first.                                                     |
+| TC12 | Member 1 accepts the Trip A invitation and opens Proposals and Itinerary.                                                    |
+| TC13 | Member 1 declines the Trip B invitation. The invitation disappears and Trip B stays off the member's trip list.              |
+| TC14 | Member 1 submits Proposal 1 and verifies its fields, Pending status, and absence of an open poll.                            |
+| TC15 | Proposal 2 fails validation when one randomly selected required field is empty.                                              |
+| TC16 | Proposal 2 fails validation when the estimated cost is negative.                                                             |
+| TC17 | Proposal 2 fails validation when its start and end times are swapped.                                                        |
+| TC18 | The organizer opens the poll for Proposal 1 and votes Yes. Member 1 then signs in and votes Yes.                             |
+| TC19 | A poll deadline one hour in the past is rejected. Proposal 2 is still Pending after a refresh.                               |
+| TC20 | Member 1 sees that Proposal 2 is waiting for the organizer and cannot open the poll.                                         |
+| TC21 | The organizer approves Proposal 2 after a tied vote.                                                                         |
+| TC22 | The organizer rejects Proposal 3 after a tied vote.                                                                          |
+| TC23 | Member 1 changes their vote from Yes to No. Proposal 4 is rejected with two No votes.                                        |
+| TC24 | Member 1 verifies Trip A's details, organizer, and two travelers.                                                            |
 | TC25 | Member 1 verifies the four results in History and finds the two approved activities from Proposals 1 and 2 in the itinerary. |
-| TC26 | The organizer deletes Trip A. Both travelers verify that it has disappeared from their trip lists. |
+| TC26 | The organizer deletes Trip A. Both travelers verify that it has disappeared from their trip lists.                           |
 
 ## Browser sessions and test data
 

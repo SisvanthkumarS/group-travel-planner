@@ -7,6 +7,7 @@ The 1 second pause is applied centrally, including assertion failures.
 import json
 import math
 import os
+import platform
 import random
 import tempfile
 import time
@@ -341,6 +342,16 @@ class PlannerUI:
             return
         self.__init__()
         self.owner_suite = self.bi.get_variable_value("${SUITE NAME}")
+        system = platform.system().lower()
+        host_os = "macos" if system == "darwin" else system
+        target_os = str(self._var("TARGET_OS", "auto")).strip().lower()
+        if target_os not in {"auto", "windows", "linux", "macos"}:
+            raise ValueError("TARGET_OS must be auto, windows, linux, or macos.")
+        if target_os != "auto" and target_os != host_os:
+            raise ValueError(
+                f"TARGET_OS is {target_os}, but this runner uses {host_os}."
+            )
+        self.bi.set_suite_metadata("Runner OS", host_os)
         self.base = str(self._var("BASE_URL", "https://localhost:3000")).rstrip("/")
         self.ignore_tls = self._bool("IGNORE_HTTPS_ERRORS")
         self.record = self._bool("RECORD_VIDEO")
