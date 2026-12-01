@@ -1,18 +1,26 @@
 import logging
+from collections import Counter
 from datetime import UTC, datetime, timedelta
+from time import monotonic
 from typing import TypeGuard
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from backend.app.core.AiChatClient import AiChatClient
+from backend.app.core.AiChatErrors import AI_ERROR_HEADER, classify_ai_error
 from backend.app.core.config import get_settings
 from backend.app.models.AiChat import AiChatDraft, AiChatMessage, AiChatSession
 from backend.app.models.trip import Trip
 from backend.app.repositories.ActivityRepository import ActivityRepository
 from backend.app.repositories.AiChatRepository import AiChatRepository
+from backend.app.schemas.activity import ProposalDetails
 from backend.app.schemas.AiChat import (
+    AiChatContextMember,
+    AiChatContextPoll,
+    AiChatContextProposal,
     AiChatContextResponse,
     AiChatCreateRequest,
     AiChatDraftContent,
@@ -34,6 +42,21 @@ from backend.app.services.ActivityService import ActivityService
 from backend.app.services.TripService import TripService
 
 logger = logging.getLogger(__name__)
+
+MAX_CONTEXT_DESCRIPTION = 300
+MAX_DRAFT_PROBLEMS = 3
+
+
+def _shorten(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _draft_note(problems: list[str]) -> str:
+    """Explain, inside the saved answer, why its draft cannot be accepted."""
+    lines = [f"- {problem}" for problem in problems[:MAX_DRAFT_PROBLEMS]]
+    if len(problems) > MAX_DRAFT_PROBLEMS:
+        lines.append(f"- {len(problems) - MAX_DRAFT_PROBLEMS} more")
+    return "\n\nNote: This draft wasn't saved because:\n" + "\n".join(lines)
 
 
 class AiChatService:
@@ -78,6 +101,9 @@ class AiChatService:
         return self._build_chat_context(trip, datetime.now(UTC))
 
     def _build_chat_context(self, trip: Trip, now: datetime) -> AiChatContextResponse:
+        activities = ActivityRepository(self.session)
+        members = self.trip_service.repository.list_members_with_users(trip.trip_id)
+        names = {user.user_id: user.user_name for _, user in members}
         return AiChatContextResponse(
             current_time=now,
             name=trip.name,
@@ -85,11 +111,60 @@ class AiChatService:
             start_date=trip.start_date,
             end_date=trip.end_date,
             timezone=trip.timezone,
+            members=[
+                AiChatContextMember(user_id=user.user_id, name=user.user_name, role=member.role)
+                for member, user in members
+            ],
+            proposals=self._context_proposals(activities, trip.trip_id, names),
             itinerary=[
                 AiChatItineraryActivity.model_validate(proposal)
-                for _, proposal in ActivityRepository(self.session).itinerary(trip.trip_id)
+                for _, proposal in activities.itinerary(trip.trip_id)
             ],
         )
+
+    @staticmethod
+    def _context_proposals(
+        activities: ActivityRepository, trip_id: int, names: dict[int, str]
+    ) -> list[AiChatContextProposal]:
+        proposals = activities.proposals(trip_id)
+        if not proposals:
+            return []
+        polls = {
+            poll.proposal_id: poll
+            for poll in activities.polls([proposal.proposal_id for proposal in proposals])
+        }
+        poll_ids = [poll.poll_id for poll in polls.values()]
+        # Only totals are shared with the AI provider, never individual votes.
+        votes = Counter(
+            (vote.poll_id, vote.choice) for vote in (activities.votes(poll_ids) if poll_ids else [])
+        )
+        eligible = Counter(
+            voter.poll_id for voter in (activities.eligible_voters(poll_ids) if poll_ids else [])
+        )
+        result = []
+        for proposal in proposals:
+            poll = polls.get(proposal.proposal_id)
+            result.append(
+                AiChatContextProposal(
+                    title=proposal.title,
+                    description=_shorten(proposal.description, MAX_CONTEXT_DESCRIPTION),
+                    location=proposal.location,
+                    estimated_cost=proposal.estimated_cost,
+                    starts_at=proposal.starts_at,
+                    ends_at=proposal.ends_at,
+                    proposed_by=names.get(proposal.author_id),
+                    status=proposal.status,
+                    poll=poll
+                    and AiChatContextPoll(
+                        status=poll.status,
+                        deadline=poll.deadline,
+                        yes_count=votes[poll.poll_id, "YES"],
+                        no_count=votes[poll.poll_id, "NO"],
+                        eligible_count=eligible[poll.poll_id],
+                    ),
+                )
+            )
+        return result
 
     def list_messages(
         self, chat_id: int, current_user_id: int, *, before_id: int | None, limit: int
@@ -294,17 +369,28 @@ class AiChatService:
             self.session.rollback()
             raise
 
+        started = monotonic()
         try:
             reply = AiChatModelReply.model_validate(
                 self.client.generate(messages=messages, trip_context=trip_context)
             )
-        except TimeoutError:
-            self._mark_generation_failed(chat_id, assistant_id, chat_scope)
-            raise HTTPException(504, detail="AI provider timed out.") from None
-        except Exception:
+        except Exception as exc:
+            failure = classify_ai_error(exc)
+            # Exception messages can contain chat content or credentials, so log only metadata.
+            logger.warning(
+                "AI reply failed (code=%s, error=%s, upstream_status=%s, message_id=%s, "
+                "elapsed=%.1fs).",
+                failure.code,
+                type(exc).__name__,
+                getattr(exc, "status_code", None),
+                assistant_id,
+                monotonic() - started,
+            )
             self._mark_generation_failed(chat_id, assistant_id, chat_scope)
             raise HTTPException(
-                502, detail="AI provider could not generate a valid reply."
+                failure.status_code,
+                detail=failure.detail,
+                headers={AI_ERROR_HEADER: failure.code},
             ) from None
 
         try:
@@ -322,20 +408,19 @@ class AiChatService:
                 raise HTTPException(409, detail="AI reply is no longer being generated.")
 
             draft_response = None
+            content = reply.content
+            problems = []
             if reply.draft is not None:
-                activity_service = ActivityService(self.session)
-                now = datetime.now(UTC)
-                try:
-                    for proposal in reply.draft.proposals:
-                        activity_service.validate_proposal_schedule(trip, proposal, now)
-                    self._validate_draft_overlaps(trip.trip_id, reply.draft)
-                except HTTPException:
-                    raise HTTPException(
-                        502, detail="AI provider generated a draft with an invalid schedule."
-                    ) from None
-                activity_service.validate_proposal_capacity(
-                    trip.trip_id, len(reply.draft.proposals)
+                problems = self._draft_problems(trip, reply.draft)
+            elif reply.draft_rejected:
+                problems = ["AI returned incomplete or invalid activity details."]
+            if problems:
+                # Keep the answer. Only the draft is unusable.
+                logger.warning(
+                    "AI draft discarded (message_id=%s, problems=%s).", assistant_id, len(problems)
                 )
+                content += _draft_note(problems)
+            elif reply.draft is not None:
                 draft = self.repository.add_draft(
                     AiChatDraft(
                         message_id=assistant_id,
@@ -346,7 +431,7 @@ class AiChatService:
                 draft_response = self._draft_response(
                     draft, [], shared=shared, asked_by_user_id=current_user_id
                 )
-            assistant.content = reply.content
+            assistant.content = content
             assistant.status = "COMPLETED"
             chat.updated_at = datetime.now(UTC)
             response = reply_type(
@@ -367,6 +452,49 @@ class AiChatService:
         if chat is None:
             raise HTTPException(404, detail="Chat not found")
         return chat
+
+    def _draft_problems(self, trip: Trip, draft: AiChatDraftContent) -> list[str]:
+        """Describe why a draft could not be accepted. The caller must lock the trip."""
+        activity_service = ActivityService(self.session)
+        timezone = ZoneInfo(trip.timezone)
+        now = datetime.now(UTC)
+
+        def label(activity) -> str:
+            start, end = (
+                value.astimezone(timezone) for value in (activity.starts_at, activity.ends_at)
+            )
+            until = (
+                f"{end:%H:%M}" if start.date() == end.date() else f"{end:%b} {end.day}, {end:%H:%M}"
+            )
+            title = _shorten(activity.title, 80)
+            return f'"{title}" ({start:%b} {start.day}, {start:%H:%M} – {until})'
+
+        problems = []
+        itinerary = ActivityRepository(self.session).itinerary(trip.trip_id)
+        proposed: list[ProposalDetails] = sorted(
+            draft.proposals, key=lambda proposal: proposal.starts_at
+        )
+        latest: ProposalDetails | None = None
+        for proposal in proposed:
+            try:
+                activity_service.validate_proposal_schedule(trip, proposal, now)
+            except HTTPException as exc:
+                problems.append(f"{label(proposal)}: {exc.detail[0]['msg']}")
+            for _, existing in itinerary:
+                if proposal.starts_at < existing.ends_at and existing.starts_at < proposal.ends_at:
+                    problems.append(
+                        f"{label(proposal)} overlaps {label(existing)}, "
+                        "which is already on the itinerary."
+                    )
+            if latest is not None and latest.ends_at > proposal.starts_at:
+                problems.append(f"{label(proposal)} overlaps {label(latest)} in the same draft.")
+            if latest is None or proposal.ends_at > latest.ends_at:
+                latest = proposal
+        try:
+            activity_service.validate_proposal_capacity(trip.trip_id, len(proposed))
+        except HTTPException as exc:
+            problems.append(exc.detail)
+        return problems
 
     def _validate_draft_overlaps(self, trip_id: int, draft: AiChatDraftContent) -> None:
         proposed = sorted(draft.proposals, key=lambda proposal: proposal.starts_at)

@@ -6,15 +6,18 @@ from threading import Barrier
 from unittest.mock import Mock
 from uuid import uuid4
 
+import httpx
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from openai import APIStatusError
 from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
 
 from backend.app.core import filter as authentication
 from backend.app.core import security
 from backend.app.core.AiChatClient import get_ai_chat_client
+from backend.app.core.AiChatErrors import AiProviderError
 from backend.app.core.config import Settings
 from backend.app.core.database import get_session
 from backend.app.main import app
@@ -22,11 +25,14 @@ from backend.app.models import (
     AiChatDraft,
     AiChatMessage,
     AiChatSession,
+    EligibleVoter,
     ItineraryItem,
+    Poll,
     Proposal,
     Trip,
     TripMember,
     User,
+    Vote,
 )
 from backend.app.repositories.AiChatRepository import AiChatRepository
 from backend.app.schemas.AiChat import (
@@ -34,6 +40,15 @@ from backend.app.schemas.AiChat import (
     AiChatSendMessageRequest,
 )
 from backend.app.services.AiChatService import AiChatService
+
+
+def status_error(status, code=None):
+    request = httpx.Request("POST", "https://provider.example")
+    return APIStatusError(
+        "secret",
+        response=httpx.Response(status, request=request),
+        body={"code": code, "message": "secret"},
+    )
 
 
 @pytest.fixture
@@ -397,7 +412,15 @@ def test_chat_context_returns_itinerary_used_by_send_message(
         starts_at=datetime(2030, 1, 1, 15, tzinfo=UTC),
         ends_at=datetime(2030, 1, 1, 16, tzinfo=UTC),
     )
-    mock_session.execute.return_value = [(ItineraryItem(), proposal)]
+    member = (
+        TripMember(user_id=7, role="MEMBER"),
+        User(user_id=7, user_name="Kim", email="private@example.com"),
+    )
+    mock_session.execute.side_effect = lambda statement: (
+        [member]
+        if statement.column_descriptions[0]["entity"] is TripMember
+        else [(ItineraryItem(), proposal)]
+    )
     path = "/api/v1/chats/20/context"
     assert client.get(path).status_code == 401
     client.cookies.set("access_token", security.create_access_token(7))
@@ -411,6 +434,9 @@ def test_chat_context_returns_itinerary_used_by_send_message(
     assert context["start_date"] == "2030-01-01"
     assert context["end_date"] == "2030-01-02"
     assert context["timezone"] == "America/New_York"
+    assert context["members"] == [{"user_id": 7, "name": "Kim", "role": "MEMBER"}]
+    assert context["proposals"] == []
+    assert "private@example.com" not in response.text
     assert context["itinerary"] == [
         {
             "title": "Central Park",
@@ -528,31 +554,82 @@ def test_send_message_marks_failed_placeholder_on_invalid_output_or_timeout(
     assert mock_session.commit.call_count == 2
 
 
-def test_send_message_does_not_save_an_out_of_range_draft(client, send_state):
+@pytest.mark.parametrize(
+    ("error", "status", "code"),
+    [
+        (TimeoutError("secret"), 504, "TIMEOUT"),
+        (status_error(401), 502, "PROVIDER_AUTH"),
+        (status_error(402), 502, "PROVIDER_QUOTA"),
+        (status_error(429), 502, "PROVIDER_RATE_LIMIT"),
+        (status_error(429, "insufficient_quota"), 502, "PROVIDER_QUOTA"),
+        (status_error(400), 502, "PROVIDER_REJECTED"),
+        (status_error(503), 502, "PROVIDER_UNAVAILABLE"),
+        (httpx.ReadTimeout("secret"), 504, "TIMEOUT"),
+        (httpx.ConnectError("secret"), 502, "PROVIDER_UNAVAILABLE"),
+        (AiProviderError("insufficient_quota"), 502, "PROVIDER_QUOTA"),
+        (ValueError("secret"), 502, "INVALID_REPLY"),
+        (RuntimeError("secret"), 502, "INTERNAL"),
+    ],
+)
+def test_provider_failures_have_codes_and_safe_logs(
+    client, send_state, caplog, error, status, code
+):
     _, provider, saved = send_state
+    provider.generate.side_effect = error
+    client.cookies.set("access_token", security.create_access_token(7))
+    response = client.post(
+        "/api/v1/chats/20/messages",
+        json={"content": "private question"},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert response.status_code == status
+    assert response.headers["X-AI-Error-Code"] == code
+    assert response.headers["access-control-expose-headers"] == "X-AI-Error-Code"
+    assert saved[1].status == "FAILED"
+    assert f"code={code}" in caplog.text
+    assert "secret" not in caplog.text + response.text
+    assert "private question" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("changes", "note"),
+    [
+        (
+            {"starts_at": "2090-01-03T13:00:00Z", "ends_at": "2090-01-03T14:00:00Z"},
+            "must fall within the travel dates",
+        ),
+        ({"ends_at": "2030-01-01T12:00:00Z"}, "invalid activity details"),
+    ],
+)
+def test_unusable_draft_keeps_the_answer_and_explains(
+    client, send_state, changes, note
+):
+    _, provider, saved = send_state
+    proposal = {
+        "title": "Park",
+        "description": "Walk",
+        "location": "NYC",
+        "estimated_cost": "0",
+        "starts_at": "2030-01-01T13:00:00Z",
+        "ends_at": "2030-01-01T14:00:00Z",
+    }
     provider.generate.return_value = {
         "content": "Visit the park.",
-        "draft": {
-            "kind": "PROPOSAL",
-            "proposals": [
-                {
-                    "title": "Park",
-                    "description": "Walk",
-                    "location": "NYC",
-                    "estimated_cost": "0",
-                    "starts_at": "2090-01-03T13:00:00Z",
-                    "ends_at": "2090-01-03T14:00:00Z",
-                }
-            ],
-        },
+        "draft": {"kind": "PROPOSAL", "proposals": [proposal | changes]},
     }
     client.cookies.set("access_token", security.create_access_token(7))
     response = client.post(
         "/api/v1/chats/20/messages", json={"content": "Create a proposal"}
     )
-    assert response.status_code == 502
+    assert response.status_code == 201, response.text
+    assistant = response.json()["assistant_message"]
+    assert assistant["draft"] is None
+    assert assistant["content"].startswith(
+        "Visit the park.\n\nNote: This draft wasn't saved because:"
+    )
+    assert note in assistant["content"]
     assert len(saved) == 2
-    assert saved[1].status == "FAILED"
+    assert (saved[1].status, saved[1].content) == ("COMPLETED", assistant["content"])
 
 
 @pytest.fixture
@@ -987,6 +1064,99 @@ def test_delete_chat_cascades_to_drafts_and_keeps_submitted_proposals(
                 select(Proposal.proposal_id).where(Proposal.trip_id == trip_id)
             )
         ) == set(accepted.proposal_ids)
+
+
+def test_ai_context_lists_proposals_with_vote_totals(database, decision_data):
+    _, _, user_id, trip_id = decision_data
+    now = datetime.now(UTC)
+    proposals = [
+        Proposal(
+            trip_id=trip_id,
+            author_id=user_id,
+            title=title,
+            description="d" * 400,
+            estimated_cost=Decimal(0),
+            location="NYC",
+            starts_at=datetime(2090, 1, 1, 13, tzinfo=UTC),
+            ends_at=datetime(2090, 1, 1, 14, tzinfo=UTC),
+            status=status,
+        )
+        for title, status in [("Voting", "OPEN"), ("Waiting", "PENDING")]
+    ]
+    database.add_all(proposals)
+    database.flush()
+    poll = Poll(
+        proposal_id=proposals[0].proposal_id,
+        deadline=now + timedelta(days=1),
+        opened_at=now,
+    )
+    database.add(poll)
+    database.flush()
+    database.add(EligibleVoter(poll_id=poll.poll_id, user_id=user_id))
+    database.flush()
+    database.add(
+        Vote(poll_id=poll.poll_id, user_id=user_id, choice="YES", updated_at=now)
+    )
+    database.commit()
+
+    context = AiChatService(database).get_shared_context(trip_id, user_id)
+    assert [member.user_id for member in context.members] == [user_id]
+    assert context.members[0].role == "ORGANIZER"
+    assert context.itinerary == []
+    voting, waiting = sorted(context.proposals, key=lambda proposal: proposal.title)
+    assert (voting.status, voting.proposed_by) == ("OPEN", context.members[0].name)
+    assert len(voting.description) == 300
+    assert voting.poll is not None
+    assert (voting.poll.yes_count, voting.poll.no_count) == (1, 0)
+    assert voting.poll.eligible_count == 1
+    assert (waiting.status, waiting.poll) == ("PENDING", None)
+
+
+@pytest.mark.parametrize("failure", ["itinerary", "self", "capacity"])
+def test_conflicting_draft_keeps_the_shared_answer(database, decision_data, failure):
+    _, draft_id, user_id, trip_id = decision_data
+    proposals = [dict(row) for row in database.get(AiChatDraft, draft_id).proposals]
+    if failure == "self":
+        proposals = [proposals[0], {**proposals[0], "title": "Second"}]
+    count = {"itinerary": 1, "self": 0, "capacity": 99}[failure]
+    existing = [
+        Proposal(
+            trip_id=trip_id,
+            author_id=user_id,
+            title="aaa",
+            description="Walk",
+            estimated_cost=Decimal(0),
+            location="NYC",
+            starts_at=datetime(2090, 1, 1, 0, tzinfo=UTC),
+            ends_at=datetime(2090, 1, 2, 23, tzinfo=UTC),
+            status="APPROVED",
+        )
+        for _ in range(count)
+    ]
+    database.add_all(existing)
+    database.flush()
+    if failure == "itinerary":
+        database.add(ItineraryItem(proposal_id=existing[0].proposal_id))
+    database.commit()
+    provider = Mock()
+    provider.generate.return_value = {
+        "content": "Here is a plan.",
+        "draft": {"kind": "ITINERARY", "proposals": proposals},
+    }
+    service = AiChatService(database, provider)
+    reply = service.ask_shared_chat(
+        trip_id, AiChatSendMessageRequest(content="Draft a plan"), user_id
+    ).assistant_message
+    assert (reply.status, reply.draft) == ("COMPLETED", None)
+    assert reply.content.startswith("Here is a plan.\n\nNote:")
+    expected = {
+        "itinerary": "which is already on the itinerary",
+        "self": "in the same draft",
+        "capacity": "limit of 100 proposals",
+    }
+    assert expected[failure] in reply.content
+    page = service.list_shared_messages(trip_id, user_id, before_id=None, limit=1)
+    assert page.messages[0].content == reply.content
 
 
 def test_shared_trip_chat_keeps_history_and_draft_permissions(database, decision_data):

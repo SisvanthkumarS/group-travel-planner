@@ -9,13 +9,13 @@ Every Trip has one shared conversation available to its current members. Reading
 an unused room returns an empty message page. The first successful send creates
 the room automatically.
 
-| Method | Path                                      | Request                                                | Success                        |
-| ------ | ----------------------------------------- | ------------------------------------------------------ | ------------------------------ |
-| GET    | `/trips/{trip_id}/chat/messages`          | Optional `before_id` and `limit` (default 30, max 100) | 200, message page              |
-| POST   | `/trips/{trip_id}/chat/messages`          | `{"content":"Meet in the lobby"}`                      | 201, member message            |
-| POST   | `/trips/{trip_id}/chat/ask-ai`            | `{"content":"What should we do next?"}`                | 201, question and AI reply     |
-| GET    | `/trips/{trip_id}/chat/context`           | No body                                                | 200, Trip and active itinerary |
-| PATCH  | `/trips/{trip_id}/chat/drafts/{draft_id}` | `{"decision":"ACCEPT"}` or `{"decision":"REJECT"}`     | 200, updated draft             |
+| Method | Path                                      | Request                                                | Success                      |
+| ------ | ----------------------------------------- | ------------------------------------------------------ | ---------------------------- |
+| GET    | `/trips/{trip_id}/chat/messages`          | Optional `before_id` and `limit` (default 30, max 100) | 200, message page            |
+| POST   | `/trips/{trip_id}/chat/messages`          | `{"content":"Meet in the lobby"}`                      | 201, member message          |
+| POST   | `/trips/{trip_id}/chat/ask-ai`            | `{"content":"What should we do next?"}`                | 201, question and AI reply   |
+| GET    | `/trips/{trip_id}/chat/context`           | No body                                                | 200, context the AI receives |
+| PATCH  | `/trips/{trip_id}/chat/drafts/{draft_id}` | `{"decision":"ACCEPT"}` or `{"decision":"REJECT"}`     | 200, updated draft           |
 
 Messages identify their author with `role` and `user_id`. AI replies have
 `role: "ASSISTANT"`, `user_id: null`, and a `reply_to_message_id` that points to
@@ -23,7 +23,7 @@ the member's question. The message page is newest first and returns
 `next_before_id` for older pages.
 
 Ordinary messages are saved locally. An explicit AI question sends the latest
-Trip and itinerary plus a snapshot of up to 20 completed messages from before
+Trip, members, proposals and itinerary plus a snapshot of up to 20 completed messages from before
 the question was saved. Messages sent during generation appear in the room and
 can be included in later AI calls. The room allows one active AI reply at a
 time. A concurrent AI request returns 409. Ordinary messages remain available
@@ -65,7 +65,8 @@ In Chat Completions mode, earlier assistant messages are wrapped in the reply's
 JSON format when building model history. If a completed model answer contains
 blank, malformed, or schema-invalid JSON, the adapter retries once with clearer
 formatting instructions within the original timeout budget. A second invalid
-answer follows the existing 502 failure path.
+answer follows the existing 502 failure path. If only the draft is invalid, the
+adapter also retries once, then keeps the answer text without the draft.
 
 ## Legacy private chats
 
@@ -84,9 +85,11 @@ accessible to their original owners.
 
 The context endpoint is available to the chat owner while they are a Trip
 member. It returns the Trip name, destination, travel dates, timezone, current
-time, and active itinerary activities with their titles, descriptions, locations,
+time, member names and roles, all proposals with their status, author name and
+poll totals, and active itinerary activities with their titles, descriptions, locations,
 estimated costs, and start and end times. Trips with no active activities return
-`"itinerary": []`. Every message automatically includes a fresh copy of this
+`"itinerary": []`. Proposal descriptions are shortened to 300 characters. Emails and
+individual votes are never included. Every message automatically includes a fresh copy of this
 context in the model request. The frontend can call the GET endpoint to display
 what the model sees. The context is read from the Trip and is kept out of the
 saved message history.
@@ -106,11 +109,28 @@ older than five minutes or twice the configured provider timeout, whichever is
 longer.
 
 Before saving a draft, the backend checks the Trip dates, proposal capacity, and
-overlaps within the draft and against the active itinerary. An invalid schedule
-returns 502, and insufficient proposal capacity returns 409. Provider errors,
-invalid drafts and timeouts leave the user message in history and mark the
-assistant reply as `FAILED`. A timeout returns 504. A missing provider returns
-503 before saving either message.
+overlaps within the draft and against the active itinerary. If a check fails, or
+the draft is malformed, the request still returns 201: the answer is saved without
+a draft, followed by a note listing up to three problems. Provider errors, invalid
+replies and timeouts leave the user message in history and mark the assistant
+reply as `FAILED`. A missing provider returns 503 before saving either message.
+
+Failures after the question is saved return 502, or 504 for a timeout. The
+`X-AI-Error-Code` response header (exposed through CORS) identifies the cause:
+
+| Code                   | Status | Meaning                                                    |
+| ---------------------- | ------ | ---------------------------------------------------------- |
+| `TIMEOUT`              | 504    | The provider took too long                                 |
+| `PROVIDER_AUTH`        | 502    | API key rejected or not permitted                          |
+| `PROVIDER_QUOTA`       | 502    | Quota or balance exhausted                                 |
+| `PROVIDER_RATE_LIMIT`  | 502    | Too many requests; retry later                             |
+| `PROVIDER_REJECTED`    | 502    | Other rejected request; check the base URL, model and mode |
+| `PROVIDER_UNAVAILABLE` | 502    | Connection failure or provider server error                |
+| `INVALID_REPLY`        | 502    | Blank, malformed or incomplete reply                       |
+| `INTERNAL`             | 502    | Unexpected error                                           |
+
+Each failure logs its code, exception type, upstream status, assistant message ID
+and elapsed time. Logs never include chat content or provider messages.
 
 - Require current trip membership for all operations and look up chats by the
   authenticated owner. A user ID or proposal body is never supplied by the client

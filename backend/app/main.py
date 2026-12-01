@@ -5,6 +5,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.controllers import router
+from backend.app.core.AiChatErrors import AI_ERROR_HEADER
 from backend.app.core.auth_cookies import AuthenticationCookiesMiddleware
 from backend.app.core.config import get_settings
 from backend.app.core.csrf import CSRFMiddleware
@@ -50,5 +51,6 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-CSRF-Protection"],
+    expose_headers=[AI_ERROR_HEADER],
 )
 app.include_router(router)
