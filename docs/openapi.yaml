@@ -918,13 +918,41 @@ paths:
         '404':
           description: Trip, chat, or draft not found.
         '409':
-          description: Generation conflict or the trip proposal limit is reached.
+          description: Another AI reply is still being generated.
         '502':
-          description: The AI provider failed or returned an invalid reply.
+          description: The AI provider failed; see X-AI-Error-Code.
+          headers:
+            X-AI-Error-Code:
+              description: Stable failure code.
+              schema:
+                type: string
+                enum:
+                - TIMEOUT
+                - PROVIDER_AUTH
+                - PROVIDER_QUOTA
+                - PROVIDER_RATE_LIMIT
+                - PROVIDER_REJECTED
+                - PROVIDER_UNAVAILABLE
+                - INVALID_REPLY
+                - INTERNAL
         '503':
           description: No AI provider is configured.
         '504':
           description: The AI provider timed out.
+          headers:
+            X-AI-Error-Code:
+              description: Stable failure code.
+              schema:
+                type: string
+                enum:
+                - TIMEOUT
+                - PROVIDER_AUTH
+                - PROVIDER_QUOTA
+                - PROVIDER_RATE_LIMIT
+                - PROVIDER_REJECTED
+                - PROVIDER_UNAVAILABLE
+                - INVALID_REPLY
+                - INTERNAL
         '422':
           description: Validation Error
           content:
@@ -1187,13 +1215,41 @@ paths:
         '404':
           description: Trip, chat, or draft not found.
         '409':
-          description: Generation conflict or the trip proposal limit is reached.
+          description: Another AI reply is still being generated.
         '502':
-          description: The AI provider failed or returned an invalid reply.
+          description: The AI provider failed; see X-AI-Error-Code.
+          headers:
+            X-AI-Error-Code:
+              description: Stable failure code.
+              schema:
+                type: string
+                enum:
+                - TIMEOUT
+                - PROVIDER_AUTH
+                - PROVIDER_QUOTA
+                - PROVIDER_RATE_LIMIT
+                - PROVIDER_REJECTED
+                - PROVIDER_UNAVAILABLE
+                - INVALID_REPLY
+                - INTERNAL
         '503':
           description: No AI provider is configured.
         '504':
           description: The AI provider timed out.
+          headers:
+            X-AI-Error-Code:
+              description: Stable failure code.
+              schema:
+                type: string
+                enum:
+                - TIMEOUT
+                - PROVIDER_AUTH
+                - PROVIDER_QUOTA
+                - PROVIDER_RATE_LIMIT
+                - PROVIDER_REJECTED
+                - PROVIDER_UNAVAILABLE
+                - INVALID_REPLY
+                - INTERNAL
         '422':
           description: Validation Error
           content:
@@ -1656,6 +1712,111 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
+    AiChatContextMember:
+      properties:
+        user_id:
+          type: integer
+          title: User Id
+        name:
+          type: string
+          title: Name
+        role:
+          type: string
+          enum:
+          - ORGANIZER
+          - MEMBER
+          title: Role
+      type: object
+      required:
+      - user_id
+      - name
+      - role
+      title: AiChatContextMember
+    AiChatContextPoll:
+      properties:
+        status:
+          type: string
+          enum:
+          - OPEN
+          - CLOSED
+          - CANCELED
+          title: Status
+        deadline:
+          type: string
+          format: date-time
+          title: Deadline
+        yes_count:
+          type: integer
+          title: Yes Count
+        no_count:
+          type: integer
+          title: No Count
+        eligible_count:
+          type: integer
+          title: Eligible Count
+      type: object
+      required:
+      - status
+      - deadline
+      - yes_count
+      - no_count
+      - eligible_count
+      title: AiChatContextPoll
+    AiChatContextProposal:
+      properties:
+        title:
+          type: string
+          title: Title
+        description:
+          type: string
+          title: Description
+        location:
+          type: string
+          title: Location
+        estimated_cost:
+          type: string
+          title: Estimated Cost
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        ends_at:
+          type: string
+          format: date-time
+          title: Ends At
+        proposed_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Proposed By
+          description: Author's name, or null after leaving the trip.
+        status:
+          type: string
+          enum:
+          - PENDING
+          - OPEN
+          - TIED
+          - APPROVED
+          - REJECTED
+          - WITHDRAWN
+          - CANCELLED
+          title: Status
+        poll:
+          anyOf:
+          - $ref: '#/components/schemas/AiChatContextPoll'
+          - type: 'null'
+      type: object
+      required:
+      - title
+      - description
+      - location
+      - estimated_cost
+      - starts_at
+      - ends_at
+      - proposed_by
+      - status
+      - poll
+      title: AiChatContextProposal
     AiChatContextResponse:
       properties:
         current_time:
@@ -1679,6 +1840,16 @@ components:
         timezone:
           type: string
           title: Timezone
+        members:
+          items:
+            $ref: '#/components/schemas/AiChatContextMember'
+          type: array
+          title: Members
+        proposals:
+          items:
+            $ref: '#/components/schemas/AiChatContextProposal'
+          type: array
+          title: Proposals
         itinerary:
           items:
             $ref: '#/components/schemas/AiChatItineraryActivity'
@@ -1692,6 +1863,8 @@ components:
       - start_date
       - end_date
       - timezone
+      - members
+      - proposals
       - itinerary
       title: AiChatContextResponse
     AiChatCreateRequest:

@@ -730,6 +730,69 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AiChatContextMember */
+        AiChatContextMember: {
+            /** User Id */
+            user_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "ORGANIZER" | "MEMBER";
+        };
+        /** AiChatContextPoll */
+        AiChatContextPoll: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "OPEN" | "CLOSED" | "CANCELED";
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /** Yes Count */
+            yes_count: number;
+            /** No Count */
+            no_count: number;
+            /** Eligible Count */
+            eligible_count: number;
+        };
+        /** AiChatContextProposal */
+        AiChatContextProposal: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Location */
+            location: string;
+            /** Estimated Cost */
+            estimated_cost: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Proposed By
+             * @description Author's name, or null after leaving the trip.
+             */
+            proposed_by: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING" | "OPEN" | "TIED" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "CANCELLED";
+            poll: components["schemas"]["AiChatContextPoll"] | null;
+        };
         /** AiChatContextResponse */
         AiChatContextResponse: {
             /**
@@ -753,6 +816,10 @@ export interface components {
             end_date: string;
             /** Timezone */
             timezone: string;
+            /** Members */
+            members: components["schemas"]["AiChatContextMember"][];
+            /** Proposals */
+            proposals: components["schemas"]["AiChatContextProposal"][];
             /** Itinerary */
             itinerary: components["schemas"]["AiChatItineraryActivity"][];
         };
@@ -2770,7 +2837,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Generation conflict or the trip proposal limit is reached. */
+            /** @description Another AI reply is still being generated. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2786,9 +2853,11 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description The AI provider failed or returned an invalid reply. */
+            /** @description The AI provider failed; see X-AI-Error-Code. */
             502: {
                 headers: {
+                    /** @description Stable failure code. */
+                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -2803,6 +2872,8 @@ export interface operations {
             /** @description The AI provider timed out. */
             504: {
                 headers: {
+                    /** @description Stable failure code. */
+                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3131,7 +3202,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Generation conflict or the trip proposal limit is reached. */
+            /** @description Another AI reply is still being generated. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3147,9 +3218,11 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description The AI provider failed or returned an invalid reply. */
+            /** @description The AI provider failed; see X-AI-Error-Code. */
             502: {
                 headers: {
+                    /** @description Stable failure code. */
+                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3164,6 +3237,8 @@ export interface operations {
             /** @description The AI provider timed out. */
             504: {
                 headers: {
+                    /** @description Stable failure code. */
+                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
                     [name: string]: unknown;
                 };
                 content?: never;

@@ -226,3 +226,41 @@ def test_chat_completion_does_not_retry_forever_or_accept_blank_reply(monkeypatc
             messages=[{"role": "user", "content": "Hello"}], trip_context={}
         )
     assert sdk.chat.completions.create.call_count == 2
+
+
+@pytest.mark.parametrize("second", ["valid", "invalid", "blank", "error"])
+def test_chat_completion_retries_a_bad_draft_but_keeps_its_text(monkeypatch, second):
+    bad = json.dumps(
+        {"content": "Visit the park.", "draft": {"kind": "PROPOSAL", "proposals": []}}
+    )
+    outcomes = {
+        "valid": '{"content":"Fixed.","draft":null}',
+        "invalid": bad,
+        "blank": " ",
+        "error": RuntimeError("retry failed"),
+    }
+    sdk = Mock()
+    sdk.__enter__ = Mock(return_value=sdk)
+    sdk.__exit__ = Mock(return_value=False)
+    sdk.chat.completions.create.side_effect = [
+        outcome
+        if isinstance(outcome, Exception)
+        else Mock(choices=[Mock(finish_reason="stop", message=Mock(content=outcome))])
+        for outcome in (bad, outcomes[second])
+    ]
+    monkeypatch.setattr(chat_client, "OpenAI", lambda **kwargs: sdk)
+    provider = chat_client.OpenAiChatClient(
+        SecretStr("test-key"),
+        "example-model",
+        12,
+        base_url="https://provider.example",
+        api_mode="chat_completions",
+    )
+    reply = provider.generate(
+        messages=[{"role": "user", "content": "Propose a walk"}], trip_context={}
+    )
+    assert sdk.chat.completions.create.call_count == 2
+    assert reply.draft is None
+    assert (reply.content, reply.draft_rejected) == (
+        ("Fixed.", False) if second == "valid" else ("Visit the park.", True)
+    )
