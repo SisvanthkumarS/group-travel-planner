@@ -32,6 +32,11 @@ export const queryKeys = {
   chat: (tripId: number) => ['trips', tripId, 'chat'] as const,
   chatContext: (tripId: number) => ['trips', tripId, 'chat-context'] as const,
   invitations: ['invitations'] as const,
+  // Attractions are global, not per trip, so they live outside the trip tree.
+  attractions: ['attractions'] as const,
+  attractionMarkers: (boundsKey: string, filters: object) =>
+    ['attractions', 'map', boundsKey, filters] as const,
+  attraction: (attractionId: number) => ['attractions', attractionId] as const,
   // Cleared with everything else on sign-out (queryClient.clear()).
   notifications: ['notifications'] as const,
   notificationList: (unreadOnly: boolean) =>

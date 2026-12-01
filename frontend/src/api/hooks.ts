@@ -1,10 +1,18 @@
 // TanStack Query hooks: one place for cache keys and invalidation rules.
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import {
+  ATTRACTION_STALE_MS,
+  boundsKey,
+  type AttractionFilters,
+  type Bounds,
+} from '../lib/attractions';
+import { getAttraction, listAttractions } from './attractions';
 import { LIVE_REFRESH_MS, tripIsGone } from '../lib/live';
 import { NOTIFICATIONS_POLL_MS } from '../lib/notifications';
 import { proposalsRefetchInterval } from '../lib/proposals';
@@ -301,4 +309,43 @@ export function useSaveNotificationPreferences() {
     onSuccess: (saved) =>
       qc.setQueryData(queryKeys.notificationPreferences, saved),
   });
+}
+
+// Attractions: read-only and rarely changed, so a long staleTime and no polling.
+
+/**
+ * Markers for a map area (or, with null bounds, for a search). The previous
+ * markers stay on screen while the next area loads, so they don't flicker.
+ */
+export const useAttractionsInBounds = (
+  bounds: Bounds | null,
+  filters: AttractionFilters = {},
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: queryKeys.attractionMarkers(boundsKey(bounds), filters),
+    queryFn: () => listAttractions(bounds, filters),
+    staleTime: ATTRACTION_STALE_MS,
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+/** Full details for one attraction; null id waits. 404 means it was hidden. */
+export const useAttraction = (attractionId: number | null) =>
+  useQuery({
+    queryKey: queryKeys.attraction(attractionId ?? -1),
+    queryFn: () => getAttraction(attractionId!),
+    staleTime: ATTRACTION_STALE_MS,
+    enabled: attractionId != null,
+  });
+
+/** Load an attraction's details on demand (e.g. when it is chosen), using the cache. */
+export function useFetchAttraction() {
+  const qc = useQueryClient();
+  return (attractionId: number) =>
+    qc.fetchQuery({
+      queryKey: queryKeys.attraction(attractionId),
+      queryFn: () => getAttraction(attractionId),
+      staleTime: ATTRACTION_STALE_MS,
+    });
 }

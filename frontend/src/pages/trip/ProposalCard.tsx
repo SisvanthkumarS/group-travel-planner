@@ -17,8 +17,10 @@ import {
   toDateTimeLocal,
   zoneLabel,
 } from '../../lib/format';
+import { hasCoords } from '../../lib/map';
 import { canVote, canWithdraw, myVote, tally } from '../../lib/proposals';
 import { useTripContext } from './context';
+import { ViewOnMapModal } from './places/ViewOnMap';
 
 const errorText = (e: unknown, fallback: string) =>
   e instanceof ApiError
@@ -277,6 +279,7 @@ export function ProposalCard({
   const { trip, viewer, memberName } = useTripContext();
   const withdraw = useWithdrawProposal(trip.trip_id);
   const [error, setError] = useState<string | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
 
   async function handleWithdraw() {
     setError(null);
@@ -314,15 +317,34 @@ export function ProposalCard({
           <span>Est. {money(proposal.estimated_cost)}</span>
         </div>
         <p className="proposal__desc">{proposal.description}</p>
-        {canWithdraw(proposal, viewer.userId) && (
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm proposal__withdraw"
-            onClick={handleWithdraw}
-            disabled={withdraw.isPending}
-          >
-            {withdraw.isPending ? 'Withdrawing…' : 'Withdraw'}
-          </button>
+        {(hasCoords(proposal) || canWithdraw(proposal, viewer.userId)) && (
+          <div className="proposal__buttons">
+            {hasCoords(proposal) && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => setMapOpen(true)}
+              >
+                View on map
+              </button>
+            )}
+            {canWithdraw(proposal, viewer.userId) && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={handleWithdraw}
+                disabled={withdraw.isPending}
+              >
+                {withdraw.isPending ? 'Withdrawing…' : 'Withdraw'}
+              </button>
+            )}
+          </div>
+        )}
+        {mapOpen && hasCoords(proposal) && (
+          <ViewOnMapModal
+            proposal={proposal}
+            onClose={() => setMapOpen(false)}
+          />
         )}
         {error && (
           <span className="field__error" role="alert">
