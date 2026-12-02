@@ -10,9 +10,9 @@ import {
   proposalsRefetchInterval,
   resultLine,
 } from '../../frontend/src/lib/proposals';
-import { validateProposal } from '../../frontend/src/pages/trip/NewProposalModal';
+import { validateProposal } from '../../frontend/src/lib/proposalForm';
 import { validateTrip } from '../../frontend/src/pages/CreateTripModal';
-import { groupByDay } from '../../frontend/src/pages/trip/ItineraryTab';
+import { groupByDay } from '../../frontend/src/lib/itineraryMap';
 
 const NOW = new Date('2027-03-10T12:00:00Z').getTime();
 const ME = 1;

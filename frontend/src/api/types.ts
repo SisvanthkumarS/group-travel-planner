@@ -39,6 +39,11 @@ export type ResolvePollRequest = Schemas['ResolvePollRequest'];
 
 export type ItineraryItem = Schemas['ItineraryItemResponse'];
 
+/** Full attraction (GET /attractions/{id}); typical_cost is a decimal string. */
+export type Attraction = Schemas['AttractionResponse'];
+/** Map marker (GET /attractions): id, name, coordinates, category, city, summary. */
+export type AttractionSummary = Schemas['AttractionSummaryResponse'];
+
 // Named AppNotification so it doesn't shadow the browser's Notification type.
 export type AppNotification = Schemas['NotificationResponse'];
 export type NotificationEventType = AppNotification['event_type'];

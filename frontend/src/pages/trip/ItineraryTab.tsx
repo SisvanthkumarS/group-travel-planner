@@ -7,37 +7,14 @@ import { ConfirmDialog } from '../../components/Modal';
 import {
   clock,
   countdown,
-  eachDay,
-  localDateKey,
   money,
   parseDateOnly,
   shortDate,
   weekday,
 } from '../../lib/format';
+import { groupByDay } from '../../lib/itineraryMap';
 import { useNow, useTripContext } from './context';
-
-type Day = { key: string; items: ItineraryItem[]; voting: Proposal[] };
-
-/** Group items by the trip's calendar day across the whole trip, plus any stragglers. */
-export function groupByDay(
-  items: ItineraryItem[],
-  voting: Proposal[],
-  start: string,
-  end: string,
-  timeZone?: string,
-): Day[] {
-  const days = new Map<string, Day>();
-  for (const key of eachDay(start, end))
-    days.set(key, { key, items: [], voting: [] });
-  const dayFor = (iso: string) => {
-    const key = localDateKey(iso, timeZone);
-    if (!days.has(key)) days.set(key, { key, items: [], voting: [] });
-    return days.get(key)!;
-  };
-  for (const item of items) dayFor(item.starts_at).items.push(item);
-  for (const p of voting) dayFor(p.starts_at).voting.push(p);
-  return [...days.values()].sort((a, b) => a.key.localeCompare(b.key));
-}
+import { ItineraryMap } from './ItineraryMap';
 
 function provenance(proposal: Proposal | undefined): string | null {
   const poll = proposal?.poll;
@@ -56,6 +33,7 @@ export function ItineraryTab() {
   const now = useNow();
   const [cancelling, setCancelling] = useState<ItineraryItem | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [view, setView] = useState<'list' | 'map'>('list');
 
   // A failed background refresh keeps the last itinerary on screen.
   if (itinerary.data === undefined)
@@ -100,6 +78,19 @@ export function ItineraryTab() {
         <p className="muted">
           Activities appear here once their poll is approved, in time order.
         </p>
+        <div className="segmented" role="group" aria-label="Itinerary view">
+          {(['list', 'map'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              className="segmented__btn"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {v === 'list' ? 'List' : 'Map'}
+            </button>
+          ))}
+        </div>
         <span className="itinerary__total">
           Est. <strong className="mono">{money(total)}</strong> per traveler ·{' '}
           {itinerary.data.length}{' '}
@@ -107,88 +98,92 @@ export function ItineraryTab() {
         </span>
       </div>
 
-      <ol className="days">
-        {days.map((day) => {
-          const date = parseDateOnly(day.key);
-          return (
-            <li key={day.key} className="day">
-              <div className="day__label">
-                <span className="mono eyebrow">{weekday(date)}</span>
-                <span className="day__date">{shortDate(date)}</span>
-              </div>
-              <div className="day__items">
-                {day.items.length === 0 && day.voting.length === 0 && (
-                  <span className="muted">Nothing scheduled yet.</span>
-                )}
-                {day.items.map((item) => (
-                  <article
-                    key={item.item_id}
-                    className="activity"
-                    aria-labelledby={`item-${item.item_id}`}
-                  >
-                    <div className="activity__time">
-                      <span className="mono activity__start">
-                        {clock(item.starts_at, trip.timezone)}
-                      </span>
-                      <span className="mono small muted">
-                        to {clock(item.ends_at, trip.timezone)}
-                      </span>
-                    </div>
-                    <div className="activity__info">
-                      <h3
-                        id={`item-${item.item_id}`}
-                        className="activity__title"
-                      >
-                        {item.title}
-                      </h3>
-                      <div className="activity__meta">
-                        <span>{item.location}</span>
-                        <span>Est. {money(item.estimated_cost)}</span>
-                        {provenance(byId.get(item.proposal_id)) && (
-                          <span className="mono ok">
-                            {provenance(byId.get(item.proposal_id))}
-                          </span>
-                        )}
+      {view === 'map' ? (
+        <ItineraryMap days={days} />
+      ) : (
+        <ol className="days">
+          {days.map((day) => {
+            const date = parseDateOnly(day.key);
+            return (
+              <li key={day.key} className="day">
+                <div className="day__label">
+                  <span className="mono eyebrow">{weekday(date)}</span>
+                  <span className="day__date">{shortDate(date)}</span>
+                </div>
+                <div className="day__items">
+                  {day.items.length === 0 && day.voting.length === 0 && (
+                    <span className="muted">Nothing scheduled yet.</span>
+                  )}
+                  {day.items.map((item) => (
+                    <article
+                      key={item.item_id}
+                      className="activity"
+                      aria-labelledby={`item-${item.item_id}`}
+                    >
+                      <div className="activity__time">
+                        <span className="mono activity__start">
+                          {clock(item.starts_at, trip.timezone)}
+                        </span>
+                        <span className="mono small muted">
+                          to {clock(item.ends_at, trip.timezone)}
+                        </span>
                       </div>
-                    </div>
-                    {viewer.isOrganizer && (
-                      <div className="activity__actions">
-                        <button
-                          type="button"
-                          className="btn btn--secondary btn--sm"
-                          onClick={() => {
-                            setCancelError(null);
-                            setCancelling(item);
-                          }}
+                      <div className="activity__info">
+                        <h3
+                          id={`item-${item.item_id}`}
+                          className="activity__title"
                         >
-                          Cancel activity
-                        </button>
+                          {item.title}
+                        </h3>
+                        <div className="activity__meta">
+                          <span>{item.location}</span>
+                          <span>Est. {money(item.estimated_cost)}</span>
+                          {provenance(byId.get(item.proposal_id)) && (
+                            <span className="mono ok">
+                              {provenance(byId.get(item.proposal_id))}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    )}
-                  </article>
-                ))}
-                {day.voting.map((p) => (
-                  <Link
-                    key={p.proposal_id}
-                    to={`/trips/${trip.trip_id}#proposal-${p.proposal_id}`}
-                    className="activity-pending"
-                  >
-                    <span>
-                      <strong>{p.title}</strong> is still being voted on
-                    </span>
-                    {p.poll && (
-                      <span className="mono">
-                        CLOSES IN{' '}
-                        {countdown(p.poll.deadline, now).toUpperCase()}
+                      {viewer.isOrganizer && (
+                        <div className="activity__actions">
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--sm"
+                            onClick={() => {
+                              setCancelError(null);
+                              setCancelling(item);
+                            }}
+                          >
+                            Cancel activity
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                  {day.voting.map((p) => (
+                    <Link
+                      key={p.proposal_id}
+                      to={`/trips/${trip.trip_id}#proposal-${p.proposal_id}`}
+                      className="activity-pending"
+                    >
+                      <span>
+                        <strong>{p.title}</strong> is still being voted on
                       </span>
-                    )}
-                  </Link>
-                ))}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+                      {p.poll && (
+                        <span className="mono">
+                          CLOSES IN{' '}
+                          {countdown(p.poll.deadline, now).toUpperCase()}
+                        </span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
       {cancelling && (
         <ConfirmDialog
