@@ -317,3 +317,71 @@ def test_custom_place_requires_details_and_accepts_optional_pin(s):
     assert pinned.status_code == 201, pinned.text
     assert (pinned.json()["latitude"], pinned.json()["longitude"]) == (0.0, 0.0)
     assert pinned.json()["attraction_id"] is None
+
+
+def test_search_ignores_punctuation_and_ranks_name_prefix_first(s):
+    create_attraction(s, name="9/11 Memorial & Museum", address="180 Greenwich St")
+    create_attraction(s, name="Museum Mile", latitude=40.78, longitude=-73.96)
+    get = s["client"].get
+    found = get("/api/v1/attractions", params={"q": "911", "city": s["city"]})
+    assert [row["name"] for row in found.json()] == ["9/11 Memorial & Museum"]
+    ranked = get("/api/v1/attractions", params={"q": "Museum", "city": s["city"]})
+    assert [row["name"] for row in ranked.json()] == [
+        "Museum Mile",
+        "9/11 Memorial & Museum",
+    ]
+
+
+class FakeSuggester:
+    def __init__(self, result=None, error=None):
+        self.result = result or []
+        self.error = error
+
+    def suggest(self, query, limit):
+        if self.error:
+            raise self.error
+        return self.result
+
+
+@pytest.mark.parametrize("working", [True, False])
+def test_destination_suggestions_put_saved_cities_first(s, working):
+    from backend.app.core.DestinationSuggester import (
+        Suggestion,
+        get_destination_suggester,
+    )
+
+    create_attraction(s, country="Testland")
+    other = f"{s['city']} Heights"
+    found = [
+        Suggestion(s["city"], "Testland", f"{s['city']}, Testland"),
+        Suggestion(other, "Testland", f"{other}, Testland"),
+    ]
+    fake = (
+        FakeSuggester(found) if working else FakeSuggester(error=RuntimeError("down"))
+    )
+    app.dependency_overrides[get_destination_suggester] = lambda: fake
+    try:
+        response = s["client"].get(
+            "/api/v1/destinations/suggestions", params={"q": s["city"][:9]}
+        )
+    finally:
+        app.dependency_overrides[get_destination_suggester] = lambda: None
+    assert response.status_code == 200, response.text
+    rows = [(row["label"], row["source"]) for row in response.json()]
+    expected = [(f"{s['city']}, Testland", "attractions")]
+    if working:
+        expected.append((f"{other}, Testland", "map"))
+    assert rows == expected
+    assert (
+        s["client"]
+        .get("/api/v1/destinations/suggestions", params={"q": "a"})
+        .status_code
+        == 422
+    )
+    s["client"].cookies.clear()
+    assert (
+        s["client"]
+        .get("/api/v1/destinations/suggestions", params={"q": "Par"})
+        .status_code
+        == 401
+    )

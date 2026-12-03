@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
 import {
+  useItinerary,
   useOpenPoll,
+  useProposals,
   useResolveTie,
   useVote,
   useWithdrawProposal,
@@ -10,6 +12,7 @@ import type { Proposal } from '../../api/types';
 import { CheckIcon, StatusChip, VoteBar } from '../../components/bits';
 import {
   activityWhen,
+  clock,
   countdown,
   fromDateTimeLocal,
   instantOf,
@@ -18,8 +21,17 @@ import {
   zoneLabel,
 } from '../../lib/format';
 import { hasCoords } from '../../lib/map';
-import { canVote, canWithdraw, myVote, tally } from '../../lib/proposals';
+import {
+  canEdit,
+  canVote,
+  canWithdraw,
+  myVote,
+  scheduleConflicts,
+  tally,
+  type ScheduleConflict,
+} from '../../lib/proposals';
 import { useTripContext } from './context';
+import { NewProposalModal } from './NewProposalModal';
 import { ViewOnMapModal } from './places/ViewOnMap';
 
 const errorText = (e: unknown, fallback: string) =>
@@ -188,9 +200,52 @@ function suggestedDeadline(
   );
 }
 
+const CONFLICT_WHERE: Record<ScheduleConflict['kind'], string> = {
+  itinerary: 'on the itinerary',
+  voting: 'being voted on',
+  tied: 'tied, waiting for you',
+};
+
+/** Warns the organizer that approving this would double-book the group. */
+function ConflictWarning({
+  conflicts,
+  timeZone,
+}: {
+  conflicts: ScheduleConflict[];
+  timeZone: string;
+}) {
+  return (
+    <div className="conflict" role="note">
+      <strong className="conflict__title">
+        Time clash with {conflicts.length}{' '}
+        {conflicts.length === 1 ? 'activity' : 'activities'}
+      </strong>
+      <ul className="conflict__list">
+        {conflicts.map((c) => (
+          <li key={c.key}>
+            <span className="mono">
+              {clock(c.starts_at, timeZone)}–{clock(c.ends_at, timeZone)}
+            </span>{' '}
+            {c.title} <span className="muted">({CONFLICT_WHERE[c.kind]})</span>
+          </li>
+        ))}
+      </ul>
+      <span className="small">
+        If both are approved, the group would be in two places at once. You can
+        still open the poll.
+      </span>
+    </div>
+  );
+}
+
 function OpenPollPanel({ proposal, now }: { proposal: Proposal; now: number }) {
   const { trip, viewer } = useTripContext();
   const openPoll = useOpenPoll(trip.trip_id);
+  const itinerary = useItinerary(trip.trip_id);
+  const proposals = useProposals(trip.trip_id);
+  const conflicts = viewer.isOrganizer
+    ? scheduleConflicts(proposal, itinerary.data ?? [], proposals.data ?? [])
+    : [];
   const [deadline, setDeadline] = useState(() =>
     suggestedDeadline(proposal.starts_at, now, trip.timezone),
   );
@@ -250,12 +305,19 @@ function OpenPollPanel({ proposal, now }: { proposal: Proposal; now: number }) {
           <span className="small muted">
             In {zoneLabel(trip.timezone)}. Must be before the activity starts.
           </span>
+          {conflicts.length > 0 && (
+            <ConflictWarning conflicts={conflicts} timeZone={trip.timezone} />
+          )}
           <button
             type="submit"
             className="btn btn--primary btn--md"
             disabled={openPoll.isPending}
           >
-            {openPoll.isPending ? 'Opening…' : 'Open poll'}
+            {openPoll.isPending
+              ? 'Opening…'
+              : conflicts.length
+                ? 'Open poll anyway'
+                : 'Open poll'}
           </button>
         </>
       )}
@@ -280,6 +342,8 @@ export function ProposalCard({
   const withdraw = useWithdrawProposal(trip.trip_id);
   const [error, setError] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const editable = canEdit(proposal, viewer.userId);
 
   async function handleWithdraw() {
     setError(null);
@@ -317,8 +381,19 @@ export function ProposalCard({
           <span>Est. {money(proposal.estimated_cost)}</span>
         </div>
         <p className="proposal__desc">{proposal.description}</p>
-        {(hasCoords(proposal) || canWithdraw(proposal, viewer.userId)) && (
+        {(hasCoords(proposal) ||
+          editable ||
+          canWithdraw(proposal, viewer.userId)) && (
           <div className="proposal__buttons">
+            {editable && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => setEditing(true)}
+              >
+                Edit
+              </button>
+            )}
             {hasCoords(proposal) && (
               <button
                 type="button"
@@ -339,6 +414,12 @@ export function ProposalCard({
               </button>
             )}
           </div>
+        )}
+        {editing && (
+          <NewProposalModal
+            editing={proposal}
+            onClose={() => setEditing(false)}
+          />
         )}
         {mapOpen && hasCoords(proposal) && (
           <ViewOnMapModal

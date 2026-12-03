@@ -80,3 +80,36 @@ export function attractionQuery(
 /** Exactly a full page came back, so there may be more places than shown. */
 export const mayHaveMore = (count: number, limit: number = MAX_MARKERS) =>
   count >= limit;
+
+/** Common abbreviations travelers type as a destination. */
+const DESTINATION_ALIASES: Record<string, string> = {
+  nyc: 'New York',
+  la: 'Los Angeles',
+  sf: 'San Francisco',
+  dc: 'Washington',
+};
+
+/** Generic words that place names in the attraction list usually leave out. */
+const GENERIC_SUFFIX = /\s+(city|town|downtown|area|metro|metropolitan area)$/i;
+
+/**
+ * Searches to try, in order, when centring a map on a trip destination. The
+ * attraction list stores short city names ("New York"), while travelers type
+ * "New York City", "NYC" or "New York, USA", which would match nothing.
+ */
+export function destinationSearchTerms(destination: string): string[] {
+  const terms: string[] = [];
+  const add = (term: string | undefined) => {
+    const clean = term?.replace(/\s+/g, ' ').trim();
+    if (clean && !terms.some((t) => t.toLowerCase() === clean.toLowerCase()))
+      terms.push(clean);
+  };
+  const variants = (part: string) => {
+    add(part);
+    add(part.replace(GENERIC_SUFFIX, ''));
+    add(DESTINATION_ALIASES[part.trim().toLowerCase()]);
+  };
+  variants(destination);
+  for (const part of destination.split(/[,/(|)]/)) variants(part);
+  return terms;
+}

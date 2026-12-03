@@ -13,7 +13,14 @@ import {
   LeafletContext,
   type LeafletContextInterface,
 } from '@react-leaflet/core';
-import { Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import {
+  Marker,
+  Polyline,
+  Popup,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet';
 import type { Bounds } from '../lib/attractions';
 import {
   BOUNDS_DEBOUNCE_MS,
@@ -35,13 +42,22 @@ export type MapMarker = {
   /** place: an attraction; stop: a planned activity (numbered); spot: a single place. */
   variant: 'place' | 'stop' | 'spot';
   number?: number;
+  /** Fill color, e.g. the day's color for itinerary stops. */
+  color?: string;
   popup?: ReactNode;
+  /** Wider pop-up for rich content (itinerary stops). */
+  wide?: boolean;
 };
+
+/** A route drawn between points in order, e.g. one day's stops. */
+export type MapLine = { key: string; points: LatLng[]; color: string };
 
 type MapViewProps = {
   /** Name of the map region for screen readers. */
   label: string;
   markers?: MapMarker[];
+  /** Routes drawn under the markers. */
+  lines?: MapLine[];
   selectedKey?: string | null;
   onMarkerClick?: (key: string) => void;
   /** Called after the map stops moving (debounced). */
@@ -56,16 +72,21 @@ type MapViewProps = {
   height?: number;
 };
 
+const SAFE_COLOR = /^#[0-9a-f]{3,8}$/i;
+
 function markerIcon(
   variant: MapMarker['variant'] | 'pin',
   selected: boolean,
   number?: number,
+  color?: string,
 ) {
   const inner =
     number != null ? `<span class="map-pin__num">${number}</span>` : '';
+  const style =
+    color && SAFE_COLOR.test(color) ? ` style="background:${color}"` : '';
   return L.divIcon({
     className: '',
-    html: `<span class="map-pin map-pin--${variant}${selected ? ' map-pin--selected' : ''}">${inner}</span>`,
+    html: `<span class="map-pin map-pin--${variant}${selected ? ' map-pin--selected' : ''}"${style}>${inner}</span>`,
     iconSize: [30, 30],
     iconAnchor: [15, 30],
     popupAnchor: [0, -28],
@@ -184,8 +205,8 @@ function MapMarkerView({
 }) {
   const ref = useRef<L.Marker>(null);
   const icon = useMemo(
-    () => markerIcon(marker.variant, selected, marker.number),
-    [marker.variant, selected, marker.number],
+    () => markerIcon(marker.variant, selected, marker.number, marker.color),
+    [marker.variant, selected, marker.number, marker.color],
   );
   // A marker chosen from the list opens its pop-up, like a click would.
   useEffect(() => {
@@ -206,7 +227,14 @@ function MapMarkerView({
         click: () => onClick?.(marker.key),
       }}
     >
-      {marker.popup && <Popup>{marker.popup}</Popup>}
+      {marker.popup && (
+        <Popup
+          maxWidth={marker.wide ? 320 : 260}
+          className={marker.wide ? 'map-popup-wide' : undefined}
+        >
+          {marker.popup}
+        </Popup>
+      )}
     </Marker>
   );
 }
@@ -250,6 +278,7 @@ function MapCanvas({ children }: { children: ReactNode }) {
 export function MapView({
   label,
   markers = [],
+  lines = [],
   selectedKey = null,
   onMarkerClick,
   onBoundsChange,
@@ -268,6 +297,20 @@ export function MapView({
         <KeepSized />
         <Fit points={fitTo} />
         <FlyTo focus={focus} />
+        {lines.map((line) => (
+          <Polyline
+            key={line.key}
+            positions={line.points.map((p): [number, number] => [p.lat, p.lng])}
+            pathOptions={{
+              color: line.color,
+              weight: 4,
+              opacity: 0.75,
+              dashArray: '2 8',
+              lineCap: 'round',
+            }}
+            interactive={false}
+          />
+        ))}
         {markers.map((m) => (
           <MapMarkerView
             key={m.key}

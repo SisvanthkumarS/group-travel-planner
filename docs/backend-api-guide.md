@@ -959,3 +959,132 @@ because proposals may still reference it. Two entries with the same name and
 city make the whole import fail without changes.
 
 Approximate prices in the seed file should be checked before production use.
+
+## 12. Trip destination location
+
+Trip create, list, detail and update responses include `destination_location`:
+the destination's center (`latitude`, `longitude`) and the area to show on a map
+(`south`, `west`, `north`, `east`). The server looks it up from the destination
+text with OpenStreetMap Nominatim when a trip is created or its destination
+changes. It is `null` when the destination cannot be found, when the lookup fails,
+or when `GEOCODING_ENABLED` is false. Clients never send it.
+
+```json
+"destination_location": {
+  "latitude": 40.7127,
+  "longitude": -74.006,
+  "south": 40.4766,
+  "west": -74.2588,
+  "north": 40.9176,
+  "east": -73.7002
+}
+```
+
+`east` is smaller than `west` only when the area crosses the 180° meridian. To
+fill in existing trips, run
+`docker exec group-travel-planner-backend-1 python backend/scripts/geocode_trips.py`.
+Map tiles and geocoding data are © OpenStreetMap contributors.
+
+## 13. Destination suggestions and place search
+
+`GET /destinations/suggestions?q=New&limit=6` returns places to offer while a
+traveler types a trip destination. `q` needs at least 2 characters; `limit` is
+1–10 (default 6). Each row has a `label` to put in the destination field (for
+example `"New York, United States"` or `"Paris, Texas, United States"`), the
+place `name`, its `country` and a `source`:
+
+- `attractions`: a city that has saved attractions. These come first.
+- `map`: an OpenStreetMap city, region or country from
+  [Photon](https://photon.komoot.io), cities before regions and countries.
+
+Map suggestions need `GEOCODING_ENABLED=true` and use `PHOTON_URL`. Nominatim's
+policy does not allow search-as-you-type, which is why Photon is used here.
+Results are cached for a day. If Photon is off, slow or failing, only the saved
+cities are returned, so the endpoint never fails because of it. The frontend
+waits 250 ms after typing stops before it asks.
+
+`GET /attractions?q=` also ignores spaces and punctuation in names, so `911`
+finds "9/11 Memorial & Museum". Names that start with `q` are listed first, which
+suits type-ahead lists.
+
+## 14. Leaving a trip and removing members
+
+`DELETE /trips/{trip_id}/members/{user_id}` returns 204.
+
+- With your own `user_id`, you leave the trip. The Organizer cannot leave (409);
+  they delete the trip instead.
+- With another member's `user_id`, the Organizer removes them. Other members get
+  403, the Organizer can never be removed (409), and someone not in the trip
+  gives 404.
+
+When someone leaves or is removed:
+
+- Their PENDING proposals become WITHDRAWN, because nobody else may edit or
+  withdraw them. Their OPEN proposals stay up for a vote.
+- They are taken off the voter list of the trip's OPEN polls. Their votes there,
+  including that poll's vote history, are deleted and no longer count.
+- Closed polls, the itinerary and chat messages are kept. The frontend shows
+  their name as "a former member".
+- The removed member gets a `MEMBER_REMOVED` notification, whose `action_url` is
+  `/trips`. When someone leaves, the Organizer gets `MEMBER_LEFT`.
+- They can be invited again later.
+
+## 15. Editing a proposal
+
+`PUT /proposals/{proposal_id}` takes the same body and rules as creating a
+proposal and replaces every field. A field you leave out is cleared or defaulted
+as on creation; for example, leaving out the pin removes it. Only the author can
+edit (403), and only while the proposal is PENDING with no poll; otherwise the
+response is 409. Opening a poll or withdrawing the proposal ends editing.
+
+Time clashes are checked by the frontend, not the API. When the Organizer opens
+a poll, the proposal card lists itinerary activities and OPEN or TIED proposals
+whose times overlap it. An activity that ends exactly when another starts is not
+a clash. The Organizer can still open the poll.
+
+## 16. Exporting the itinerary to a calendar
+
+`GET /trips/{trip_id}/itinerary.ics` returns the active itinerary as an
+iCalendar file (`text/calendar`, RFC 5545) that Apple, Google and Outlook
+calendars can import. Any trip member can download it; it is sent as an
+attachment named after the trip, for example `summer-in-nyc-itinerary.ics`.
+
+- Each active activity becomes one event with its title, place, description,
+  estimated cost and, when known, its map position (`GEO`). Canceled activities
+  are left out. An empty itinerary still returns a valid calendar.
+- Times are written in UTC, so calendars show them correctly in every time zone.
+  The trip's time zone is included as a hint (`X-WR-TIMEZONE`).
+- Every activity always has the same event `UID`, so importing a newer file
+  updates existing events instead of adding copies. A file cannot delete events,
+  so activities canceled after an earlier import must be removed by hand.
+
+The frontend's "Add to calendar (.ics)" button on the Itinerary tab downloads
+this file. On a phone, opening the file offers to add the events to a calendar.
+
+## 17. AI drafts with map positions and place introductions
+
+Each activity in an AI draft (`draft.proposals[]`) has three more fields besides
+the proposal fields:
+
+- `latitude`, `longitude`: the venue's position, or both `null` when the AI is
+  unsure or the activity has no single place. Unusable values (out of range, only
+  one of the two, or 0/0) are turned into `null` rather than rejecting the draft.
+- `place_summary`: one or two sentences introducing the place itself, or `null`.
+  It is separate from `description`, which describes the group's plan.
+
+The AI receives `saved_places`, the curated attractions around the destination,
+and is asked to use their exact names and coordinates. When a drafted place's
+`location` or `title` matches an active attraction (ignoring case, spaces and
+punctuation), the server replaces the AI's name, coordinates and introduction
+with the attraction's. When the draft is accepted, the proposal is also linked
+through `attraction_id`.
+
+Proposals and itinerary items now return `place_summary`. It comes from the
+attraction for attraction-based proposals and from the AI draft for AI
+suggestions, and is `null` for places typed in by hand. Editing a proposal keeps
+it while the typed place name stays the same. The Map tab and "View on map" show
+it as the place's introduction.
+
+AI answers (`content`) may use simple Markdown: bold, lists, short headings and
+links. The frontend renders it with its own safe Markdown reader, which never
+inserts HTML.

@@ -243,6 +243,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/trips/{trip_id}/members/{user_id}:
+    delete:
+      tags:
+      - Trip Management
+      summary: Remove Member
+      description: 'Leave the trip (your own `user_id`) or, as Organizer, remove another
+        member.
+
+
+        The Organizer cannot leave; delete the trip instead. The person''s PENDING
+
+        proposals are withdrawn, and they are taken off the voter list of the trip''s
+
+        OPEN polls, so their votes there no longer count. Closed polls, the itinerary
+
+        and chat history stay. They can be invited again later. The removed member
+
+        (or, when someone leaves, the Organizer) is notified.'
+      operationId: remove_member_api_v1_trips__trip_id__members__user_id__delete
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          exclusiveMinimum: 0
+          description: Trip ID
+          title: Trip Id
+        description: Trip ID
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          exclusiveMinimum: 0
+          description: Member to remove; your own ID to leave.
+          title: User Id
+        description: Member to remove; your own ID to leave.
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          description: Authentication required.
+        '403':
+          description: Membership required, or Organizer required to remove others.
+        '404':
+          description: Trip or member not found.
+        '409':
+          description: The Organizer cannot leave or be removed.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/trips/{trip_id}/invitations:
     post:
       tags:
@@ -437,6 +492,59 @@ paths:
             missing
         '404':
           description: Requested resource not found in this trip.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/proposals/{proposal_id}:
+    put:
+      tags:
+      - Activity Proposals
+      summary: Update Proposal
+      description: 'Author only: edit a PENDING proposal before the Organizer opens
+        its poll.
+
+
+        Takes the same body and rules as creating a proposal and replaces every
+
+        field. Once a poll is open, or the proposal is withdrawn, it can no longer
+
+        be edited.'
+      operationId: update_proposal_api_v1_proposals__proposal_id__put
+      security:
+      - CookieAuth: []
+      parameters:
+      - name: proposal_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          exclusiveMinimum: 0
+          title: Proposal Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProposalRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalResponse'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Only the proposal author can edit it.
+        '404':
+          description: Requested resource not found in this trip.
+        '409':
+          description: Proposal is no longer PENDING or a poll was opened.
         '422':
           description: Validation Error
           content:
@@ -698,6 +806,57 @@ paths:
             missing
         '404':
           description: Requested resource not found in this trip.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/trips/{trip_id}/itinerary.ics:
+    get:
+      tags:
+      - Shared Itinerary
+      summary: Export Itinerary
+      description: 'Members only: download the itinerary as an `.ics` file for phone
+        and computer calendars.
+
+
+        One event per active activity, with its title, place, description, estimated
+
+        cost and map position. Times are in UTC, so calendars show them correctly
+        in
+
+        any time zone. Each activity keeps the same event UID, so importing the file
+
+        again updates events instead of duplicating them. Canceled activities are
+        left
+
+        out; an empty itinerary gives a valid calendar without events.'
+      operationId: export_itinerary_api_v1_trips__trip_id__itinerary_ics_get
+      security:
+      - CookieAuth: []
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          exclusiveMinimum: 0
+          title: Trip Id
+      responses:
+        '200':
+          description: iCalendar file with one event per active itinerary activity.
+          content:
+            text/calendar:
+              schema:
+                type: string
+        '401':
+          description: Authentication required.
+        '403':
+          description: Trip membership required.
+        '404':
+          description: Trip not found.
         '422':
           description: Validation Error
           content:
@@ -1710,6 +1869,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/destinations/suggestions:
+    get:
+      tags:
+      - Destinations
+      summary: Suggest Destinations
+      description: 'Places to offer while a traveler types a trip destination.
+
+
+        Cities that have saved attractions come first, then OpenStreetMap places
+
+        (cities, regions and countries) when map search is enabled. Put the chosen
+
+        `label` in the destination field. Never fails because map search is down.'
+      operationId: suggest_destinations_api_v1_destinations_suggestions_get
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 100
+          title: Q
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 10
+          minimum: 1
+          default: 6
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DestinationSuggestionResponse'
+                title: Response Suggest Destinations Api V1 Destinations Suggestions
+                  Get
+        '401':
+          description: Authentication required.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
     AiChatContextMember:
@@ -1878,6 +2088,60 @@ components:
       additionalProperties: false
       type: object
       title: AiChatCreateRequest
+    AiChatDraftActivity:
+      properties:
+        title:
+          type: string
+          minLength: 1
+          title: Title
+        description:
+          type: string
+          minLength: 1
+          title: Description
+        estimated_cost:
+          type: string
+          title: Estimated Cost
+        location:
+          type: string
+          minLength: 1
+          title: Location
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        ends_at:
+          type: string
+          format: date-time
+          title: Ends At
+        latitude:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Latitude
+          description: Venue latitude, or null.
+        longitude:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Longitude
+          description: Venue longitude, or null.
+        place_summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Place Summary
+          description: One or two sentences introducing the place itself, or null.
+      type: object
+      required:
+      - title
+      - description
+      - estimated_cost
+      - location
+      - starts_at
+      - ends_at
+      title: AiChatDraftActivity
+      description: One drafted activity, with where it is on the map and what the
+        place is.
     AiChatDraftDecisionRequest:
       properties:
         decision:
@@ -1901,7 +2165,7 @@ components:
           title: Kind
         proposals:
           items:
-            $ref: '#/components/schemas/ProposalDetails'
+            $ref: '#/components/schemas/AiChatDraftActivity'
           type: array
           maxItems: 100
           minItems: 1
@@ -2101,7 +2365,7 @@ components:
           title: Kind
         proposals:
           items:
-            $ref: '#/components/schemas/ProposalDetails'
+            $ref: '#/components/schemas/AiChatDraftActivity'
           type: array
           maxItems: 100
           minItems: 1
@@ -2485,6 +2749,67 @@ components:
       - end_date
       - timezone
       title: CreateTripRequest
+    DestinationLocation:
+      properties:
+        latitude:
+          type: number
+          title: Latitude
+        longitude:
+          type: number
+          title: Longitude
+        south:
+          type: number
+          title: South
+        west:
+          type: number
+          title: West
+        north:
+          type: number
+          title: North
+        east:
+          type: number
+          title: East
+          description: "Greater than west unless the area crosses 180\xB0."
+      type: object
+      required:
+      - latitude
+      - longitude
+      - south
+      - west
+      - north
+      - east
+      title: DestinationLocation
+      description: 'Geocoded destination: its center and the area to show on a map.'
+    DestinationSuggestionResponse:
+      properties:
+        label:
+          type: string
+          title: Label
+          description: Text to put in the destination field, e.g. "Paris, France".
+        name:
+          type: string
+          title: Name
+          description: The place itself, e.g. "Paris".
+        country:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Country
+        source:
+          type: string
+          enum:
+          - map
+          - attractions
+          title: Source
+          description: 'map: OpenStreetMap search; attractions: a city with saved
+            attractions.'
+      type: object
+      required:
+      - label
+      - name
+      - country
+      - source
+      title: DestinationSuggestionResponse
     HTTPValidationError:
       properties:
         detail:
@@ -2595,6 +2920,11 @@ components:
           - type: integer
           - type: 'null'
           title: Attraction Id
+        place_summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Place Summary
         starts_at:
           type: string
           format: date-time
@@ -2718,6 +3048,8 @@ components:
           - ACTIVITY_REJECTED
           - ACTIVITY_CANCELLED
           - TRIP_DELETED
+          - MEMBER_LEFT
+          - MEMBER_REMOVED
           title: Event Type
         title:
           type: string
@@ -2893,40 +3225,6 @@ components:
       - voting_history
       - resolution
       title: PollResponse
-    ProposalDetails:
-      properties:
-        title:
-          type: string
-          minLength: 1
-          title: Title
-        description:
-          type: string
-          minLength: 1
-          title: Description
-        estimated_cost:
-          type: string
-          title: Estimated Cost
-        location:
-          type: string
-          minLength: 1
-          title: Location
-        starts_at:
-          type: string
-          format: date-time
-          title: Starts At
-        ends_at:
-          type: string
-          format: date-time
-          title: Ends At
-      type: object
-      required:
-      - title
-      - description
-      - estimated_cost
-      - location
-      - starts_at
-      - ends_at
-      title: ProposalDetails
     ProposalResponse:
       properties:
         proposal_id:
@@ -2965,6 +3263,13 @@ components:
           - type: integer
           - type: 'null'
           title: Attraction Id
+        place_summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Place Summary
+          description: Short introduction of the place for map pop-ups; null for typed-in
+            places.
         starts_at:
           type: string
           format: date-time
@@ -3097,6 +3402,12 @@ components:
         organizer_id:
           type: integer
           title: Organizer Id
+        destination_location:
+          anyOf:
+          - $ref: '#/components/schemas/DestinationLocation'
+          - type: 'null'
+          description: Looked up from the destination text; null when it could not
+            be found.
         members:
           items:
             $ref: '#/components/schemas/TripMemberResponse'
@@ -3163,6 +3474,12 @@ components:
         organizer_id:
           type: integer
           title: Organizer Id
+        destination_location:
+          anyOf:
+          - $ref: '#/components/schemas/DestinationLocation'
+          - type: 'null'
+          description: Looked up from the destination text; null when it could not
+            be found.
       type: object
       required:
       - trip_id
@@ -3182,6 +3499,77 @@ components:
       required:
       - unread_count
       title: UnreadCountResponse
+    UpdateProposalRequest:
+      properties:
+        title:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+          title: Title
+        description:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+          title: Description
+        estimated_cost:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: string
+          - type: 'null'
+          title: Estimated Cost
+        location:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+          title: Location
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        ends_at:
+          type: string
+          format: date-time
+          title: Ends At
+        latitude:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Latitude
+        longitude:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Longitude
+        attraction_id:
+          anyOf:
+          - type: integer
+            maximum: 9.223372036854776e+18
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Attraction Id
+          description: Active attraction selected on the map.
+      type: object
+      required:
+      - starts_at
+      - ends_at
+      title: UpdateProposalRequest
+      description: 'Replace a proposal''s details; the same fields and rules as creating
+        one.
+
+
+        Send the complete proposal, including the place: `attraction_id`, a named
+
+        place with an optional pin, or a named place only. Fields left out are cleared
+
+        or defaulted exactly as on creation.'
     UpdateTripRequest:
       properties:
         name:

@@ -160,9 +160,17 @@ def test_openai_adapter_reads_dotenv_and_parses_reply(
         ],
         trip_context={"destination": "NYC"},
     )
+    # Map details are optional in a draft and default to null.
+    expected = draft and {
+        **draft,
+        "proposals": [
+            item | {"latitude": None, "longitude": None, "place_summary": None}
+            for item in draft["proposals"]
+        ],
+    }
     assert reply.model_dump(mode="json") == {
         "content": "Visit the park.",
-        "draft": draft,
+        "draft": expected,
     }
 
 

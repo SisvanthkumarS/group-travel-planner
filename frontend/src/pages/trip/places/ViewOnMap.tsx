@@ -47,6 +47,9 @@ export function ViewOnMapModal({
         {attractionId !== null && details.data && !gone && (
           <AttractionFacts attraction={details.data} />
         )}
+        {(attractionId === null || gone) && proposal.place_summary && (
+          <p className="place-summary">{proposal.place_summary}</p>
+        )}
         {attractionId !== null && !details.data && !details.error && (
           <p className="muted small" role="status">
             Loading place details…

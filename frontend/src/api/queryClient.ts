@@ -37,6 +37,8 @@ export const queryKeys = {
   attractionMarkers: (boundsKey: string, filters: object) =>
     ['attractions', 'map', boundsKey, filters] as const,
   attraction: (attractionId: number) => ['attractions', attractionId] as const,
+  destinationSuggestions: (q: string) =>
+    ['destinations', 'suggestions', q] as const,
   // Cleared with everything else on sign-out (queryClient.clear()).
   notifications: ['notifications'] as const,
   notificationList: (unreadOnly: boolean) =>

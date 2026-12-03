@@ -95,6 +95,25 @@ export async function apiRequest<T>(
   return (await response.json()) as T;
 }
 
+/**
+ * GET a file (e.g. an .ics calendar) as a Blob, with the same credentials and
+ * error handling as apiRequest.
+ */
+export async function apiDownload(path: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, { credentials: 'include' });
+  } catch {
+    throw new ApiError(0, 'Could not reach the server. Try again.');
+  }
+  if (!response.ok) {
+    const error = await toApiError(response);
+    if (error.status === 401) unauthorizedHandler?.();
+    throw error;
+  }
+  return response.blob();
+}
+
 type ValidationIssue = { loc?: (string | number)[]; msg?: string };
 
 async function toApiError(response: Response): Promise<ApiError> {

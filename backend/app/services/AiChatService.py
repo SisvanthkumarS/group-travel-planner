@@ -39,6 +39,7 @@ from backend.app.schemas.AiChat import (
     AiChatSharedReply,
 )
 from backend.app.services.ActivityService import ActivityService
+from backend.app.services.PlaceMatcher import PlaceMatcher
 from backend.app.services.TripService import TripService
 
 logger = logging.getLogger(__name__)
@@ -338,6 +339,8 @@ class AiChatService:
 
             # Snapshot plain data before commit so generation never reads expired ORM objects.
             trip_context = self._build_chat_context(trip, now).model_dump(mode="json")
+            # Only for the AI: places with checked positions and introductions.
+            trip_context["saved_places"] = PlaceMatcher(self.session).saved_places(trip)
             messages = [
                 {
                     "role": message.role.lower(),
@@ -421,6 +424,7 @@ class AiChatService:
                 )
                 content += _draft_note(problems)
             elif reply.draft is not None:
+                reply.draft = PlaceMatcher(self.session).pin(reply.draft)
                 draft = self.repository.add_draft(
                     AiChatDraft(
                         message_id=assistant_id,
@@ -598,7 +602,7 @@ class AiChatService:
                         ) from exc
                     self._validate_draft_overlaps(trip.trip_id, content)
                     proposals = ActivityService(self.session).add_pending_proposals(
-                        trip, content.proposals, current_user_id
+                        trip, PlaceMatcher(self.session).located(content), current_user_id
                     )
                     proposal_ids = [proposal.proposal_id for proposal in proposals]
                     self.repository.add_proposal_links(draft_id, proposal_ids)

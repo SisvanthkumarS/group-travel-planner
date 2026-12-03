@@ -32,6 +32,7 @@ class LocatedProposal(ProposalDetails):
     latitude: Latitude = None
     longitude: Longitude = None
     attraction_id: int | None = None
+    place_summary: str | None = None
 
 
 class CreateProposalRequest(BaseModel):
@@ -73,6 +74,15 @@ class CreateProposalRequest(BaseModel):
                 "the attraction's coordinates are used."
             )
         return self
+
+
+class UpdateProposalRequest(CreateProposalRequest):
+    """Replace a proposal's details; the same fields and rules as creating one.
+
+    Send the complete proposal, including the place: `attraction_id`, a named
+    place with an optional pin, or a named place only. Fields left out are cleared
+    or defaulted exactly as on creation.
+    """
 
 
 class OpenPollRequest(BaseModel):
@@ -130,6 +140,10 @@ class ProposalResponse(BaseModel):
     latitude: float | None = None
     longitude: float | None = None
     attraction_id: int | None = None
+    place_summary: str | None = Field(
+        default=None,
+        description="Short introduction of the place for map pop-ups; null for typed-in places.",
+    )
     starts_at: datetime
     ends_at: datetime
     status: Literal["PENDING", "OPEN", "TIED", "APPROVED", "REJECTED", "WITHDRAWN", "CANCELLED"]
@@ -148,6 +162,7 @@ class ItineraryItemResponse(BaseModel):
     latitude: float | None = None
     longitude: float | None = None
     attraction_id: int | None = None
+    place_summary: str | None = None
     starts_at: datetime
     ends_at: datetime
     status: Literal["ACTIVE"]

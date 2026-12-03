@@ -24,6 +24,9 @@ services:
       OPENAI_API_MODE: ${OPENAI_API_MODE:-responses}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
       OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-30}
+      GEOCODING_ENABLED: ${GEOCODING_ENABLED:-true}
+      NOMINATIM_URL: ${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
+      PHOTON_URL: ${PHOTON_URL:-https://photon.komoot.io}
       EMAIL_ENABLED: ${EMAIL_ENABLED:-false}
       EMAIL_TEST_ENABLED: ${EMAIL_TEST_ENABLED:-false}
       EMAIL_TIMEOUT_SECONDS: ${EMAIL_TIMEOUT_SECONDS:-10}

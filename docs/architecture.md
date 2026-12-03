@@ -183,3 +183,16 @@ description and cost. Client coordinates are rejected in that case, and later
 attraction edits do not change existing proposals. Migration `0012` also added
 `users.is_admin` for an administrator API; migration `0013` removed both after
 the team took administrator features offline.
+
+Migration `0014` stores each trip destination's geocoded center and bounding box.
+`TripService` looks the destination up with OpenStreetMap Nominatim when a trip is
+created or its destination changes, before taking any lock, and returns it as
+`destination_location`. Lookups are best effort: a timeout, provider error or no
+match stores null and never blocks the trip write, and a changed destination that
+cannot be found clears the old area. `NominatimGeocoder` follows the public usage
+policy: an identifying User-Agent, at most one request per second per process,
+and stored results instead of repeated lookups. `GEOCODING_ENABLED` defaults to
+false in code (tests never call the service) and to true in the Docker Compose
+files. `backend/scripts/geocode_trips.py` fills in trips saved without a location.
+The frontend frames maps on itinerary places first, then this area, then
+attractions matching the destination text.

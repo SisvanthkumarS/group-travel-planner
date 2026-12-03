@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useAttractionsInBounds } from '../../../api/hooks';
 import type { AttractionSummary } from '../../../api/types';
 import { QueryError } from '../../../components/bits';
+import { Combobox, useDebounced } from '../../../components/Combobox';
 import { LazyMap } from '../../../components/LazyMap';
-import type { MapMarker } from '../../../components/MapView';
+import type { MapLine, MapMarker } from '../../../components/MapView';
 import {
   MAX_MARKERS,
   mayHaveMore,
@@ -24,6 +25,8 @@ type ExplorerProps = {
   busyId?: number | null;
   /** Other markers drawn under the attractions, e.g. itinerary stops. */
   baseMarkers?: MapMarker[];
+  /** Routes drawn on the map, e.g. the itinerary's days. */
+  lines?: MapLine[];
   /** Attraction layer on or off; the map and base markers stay either way. */
   showAttractions?: boolean;
   fitTo?: LatLng[];
@@ -35,7 +38,14 @@ type ExplorerProps = {
    */
   children?:
     ReactNode | ((show: (key: string, at: LatLng) => void) => ReactNode);
+  /** Shown beside the map on wide screens (below it on narrow ones); gets `show` and the selected marker. */
+  aside?: (
+    show: (key: string, at: LatLng) => void,
+    selectedKey: string | null,
+  ) => ReactNode;
 };
+
+const SUGGESTIONS = 8;
 
 /**
  * Attractions on a map with a search box and the same places as a list (F4).
@@ -46,19 +56,25 @@ export function AttractionExplorer({
   onAction,
   busyId = null,
   baseMarkers = [],
+  lines,
   showAttractions = true,
   fitTo,
   height = 360,
   label,
   children,
+  aside,
 }: ExplorerProps) {
   const startView = useStartView();
+  const searchId = useId();
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [draft, setDraft] = useState('');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [focus, setFocus] = useState<LatLng | null>(null);
   const [detailsId, setDetailsId] = useState<number | null>(null);
+  // A place chosen from the suggestions: drawn even when outside the loaded area.
+  const [picked, setPicked] = useState<AttractionSummary | null>(null);
+  const typed = useDebounced(draft.trim(), 200);
 
   const inView = useAttractionsInBounds(
     bounds,
@@ -70,6 +86,16 @@ export function AttractionExplorer({
     { q: query, limit: 50 },
     showAttractions && Boolean(query),
   );
+  const suggested = useAttractionsInBounds(
+    null,
+    { q: typed, limit: SUGGESTIONS },
+    showAttractions && typed.length >= 2,
+  );
+  const suggestions =
+    typed.length >= 2 && typed !== query && typed !== picked?.name
+      ? (suggested.data ?? [])
+      : [];
+  const typing = draft.trim();
   const places = showAttractions ? ((query ? found : inView).data ?? []) : [];
   const listError = showAttractions ? (query ? found : inView).error : null;
 
@@ -98,9 +124,15 @@ export function AttractionExplorer({
     </div>
   );
 
+  const onMap =
+    picked &&
+    showAttractions &&
+    !places.some((a) => a.attraction_id === picked.attraction_id)
+      ? [...places, picked]
+      : places;
   const markers: MapMarker[] = [
     ...baseMarkers,
-    ...places.map((a) => ({
+    ...onMap.map((a) => ({
       key: `a-${a.attraction_id}`,
       lat: a.latitude,
       lng: a.longitude,
@@ -113,6 +145,7 @@ export function AttractionExplorer({
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSelected(null);
+    setPicked(null);
     setQuery(draft.trim());
   }
 
@@ -121,33 +154,64 @@ export function AttractionExplorer({
     setFocus(toLatLng(a));
   }
 
+  /** A suggestion: mark it on the map and open its introduction there. */
+  function pick(a: AttractionSummary) {
+    setDraft(a.name);
+    setQuery('');
+    setPicked(a);
+    show(a);
+  }
+
+  const showMarker = (key: string, at: LatLng) => {
+    setSelected(key);
+    setFocus({ ...at });
+  };
+
   const searchPoints = query ? places.map(toLatLng) : null;
 
   return (
     <div className="explorer">
       {showAttractions && (
         <form className="explorer__search" onSubmit={search} role="search">
-          <label htmlFor="place-search" className="visually-hidden">
+          <label htmlFor={searchId} className="visually-hidden">
             Search places
           </label>
-          <input
-            id="place-search"
-            className="field__input"
+          <Combobox
+            id={searchId}
             type="search"
-            placeholder="Search places by name, city or address"
+            placeholder="Search places, e.g. 911 or Louvre"
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(text) => {
+              setDraft(text);
+              if (picked && text.trim() !== picked.name) setPicked(null);
+            }}
+            options={suggestions}
+            optionKey={(a) => String(a.attraction_id)}
+            onSelect={pick}
+            loading={
+              typing.length >= 2 && (typing !== typed || suggested.isFetching)
+            }
+            emptyText="No saved places match. Press Search to list partial matches."
+            renderOption={(a) => (
+              <>
+                <span className="combobox__main">{a.name}</span>
+                {kindLine(a) && (
+                  <span className="combobox__sub">{kindLine(a)}</span>
+                )}
+              </>
+            )}
           />
           <button type="submit" className="btn btn--secondary">
             Search
           </button>
-          {query && (
+          {(query || picked) && (
             <button
               type="button"
               className="btn btn--secondary"
               onClick={() => {
                 setDraft('');
                 setQuery('');
+                setPicked(null);
               }}
             >
               Clear
@@ -156,23 +220,31 @@ export function AttractionExplorer({
         </form>
       )}
 
-      <LazyMap
-        label={label}
-        height={height}
-        markers={markers}
-        selectedKey={selected}
-        onMarkerClick={setSelected}
-        onBoundsChange={setBounds}
-        fitTo={searchPoints ?? fitTo ?? startView}
-        focus={focus}
-      />
+      {(() => {
+        const map = (
+          <LazyMap
+            label={label}
+            height={height}
+            markers={markers}
+            lines={lines}
+            selectedKey={selected}
+            onMarkerClick={setSelected}
+            onBoundsChange={setBounds}
+            fitTo={searchPoints ?? fitTo ?? startView}
+            focus={focus}
+          />
+        );
+        return aside ? (
+          <div className="explorer__split">
+            <div className="explorer__map">{map}</div>
+            <div className="explorer__aside">{aside(showMarker, selected)}</div>
+          </div>
+        ) : (
+          map
+        );
+      })()}
 
-      {typeof children === 'function'
-        ? children((key, at) => {
-            setSelected(key);
-            setFocus({ ...at });
-          })
-        : children}
+      {typeof children === 'function' ? children(showMarker) : children}
 
       {showAttractions && (
         <section className="explorer__list" aria-label="Places on the map">

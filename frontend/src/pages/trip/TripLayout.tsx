@@ -187,6 +187,9 @@ export function TripLayout() {
           Itinerary{' '}
           <span className="tabs__count">{itinerary.data?.length ?? '–'}</span>
         </NavLink>
+        <NavLink to={`/trips/${tripId}/map`} className="tabs__tab">
+          Map
+        </NavLink>
         <NavLink to={`/trips/${tripId}/chat`} className="tabs__tab">
           Chat
         </NavLink>

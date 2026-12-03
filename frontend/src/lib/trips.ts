@@ -43,3 +43,17 @@ export function movesTripCalendar(changes: UpdateTripRequest): boolean {
     changes.timezone !== undefined
   );
 }
+
+/**
+ * Download name for a trip's calendar file, matching the server's:
+ * "Summer in NYC!" -> "summer-in-nyc-itinerary.ics". Non-Latin names fall back to "trip".
+ */
+export function calendarFilename(tripName: string): string {
+  const slug = tripName
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase()
+    .slice(0, 60)
+    .replace(/-+$/, '');
+  return `${slug || 'trip'}-itinerary.ics`;
+}

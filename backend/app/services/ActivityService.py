@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from backend.app.core.Calendar import UID_DOMAIN, CalendarEvent, build_calendar
 from backend.app.models import EligibleVoter, ItineraryItem, Poll, Proposal, Vote, VoteHistory
 from backend.app.models.trip import Trip
 from backend.app.repositories.ActivityRepository import ActivityRepository
@@ -20,6 +21,7 @@ from backend.app.schemas.activity import (
     ProposalDetails,
     ProposalResponse,
     ResolvePollRequest,
+    UpdateProposalRequest,
     VoteRequest,
     VoteResponse,
 )
@@ -197,6 +199,7 @@ class ActivityService:
                 "latitude": attraction.latitude,
                 "longitude": attraction.longitude,
                 "attraction_id": attraction.attraction_id,
+                "place_summary": attraction.summary,
             }
         )
 
@@ -256,6 +259,29 @@ class ActivityService:
     def list_proposals(self, trip_id: int, user_id: int):
         self._trip(trip_id, user_id)
         return self._responses(self.repository.proposals(trip_id))
+
+    @transaction
+    def update_proposal(self, proposal_id: int, body: UpdateProposalRequest, user_id: int):
+        """Author only, while PENDING and before any poll: replace the proposal's details."""
+        proposal = self._proposal(proposal_id, user_id)
+        if proposal.author_id != user_id:
+            raise HTTPException(403, "Only the proposal author can edit it.")
+        if proposal.status != "PENDING" or self.repository.polls([proposal_id]):
+            raise HTTPException(
+                409, "Only a PENDING proposal can be edited, before a poll is opened."
+            )
+        located = self._locate(body)
+        if located.attraction_id is None and located.location == proposal.location:
+            # Same typed place: keep its introduction (e.g. from an AI draft).
+            located = located.model_copy(update={"place_summary": proposal.place_summary})
+        trip = self.repository.trip(proposal.trip_id)
+        self.validate_proposal_schedule(trip, located, datetime.now(UTC))
+        for field, value in located.model_dump(exclude={"starts_at", "ends_at"}).items():
+            setattr(proposal, field, value)
+        proposal.starts_at = located.starts_at.astimezone(UTC)
+        proposal.ends_at = located.ends_at.astimezone(UTC)
+        self.session.flush()
+        return self._responses([proposal])[0]
 
     @transaction
     def withdraw(self, proposal_id: int, user_id: int):
@@ -370,6 +396,7 @@ class ActivityService:
                 latitude=proposal.latitude,
                 longitude=proposal.longitude,
                 attraction_id=proposal.attraction_id,
+                place_summary=proposal.place_summary,
                 estimated_cost=proposal.estimated_cost,
                 starts_at=proposal.starts_at,
                 ends_at=proposal.ends_at,
@@ -377,6 +404,30 @@ class ActivityService:
             )
             for item, proposal in self.repository.itinerary(trip_id)
         ]
+
+    @transaction
+    def itinerary_calendar(self, trip_id: int, user_id: int) -> tuple[str, str]:
+        """The active itinerary as an iCalendar file: (trip name, calendar text)."""
+        trip = self._trip(trip_id, user_id)
+        events = [
+            CalendarEvent(
+                # Stable per activity, so importing again updates instead of duplicating.
+                uid=f"itinerary-{item.item_id}@{UID_DOMAIN}",
+                starts_at=proposal.starts_at,
+                ends_at=proposal.ends_at,
+                title=proposal.title,
+                location=proposal.location,
+                description=proposal.description,
+                estimated_cost=proposal.estimated_cost,
+                latitude=proposal.latitude,
+                longitude=proposal.longitude,
+            )
+            for item, proposal in self.repository.itinerary(trip_id)
+        ]
+        calendar = build_calendar(
+            name=trip.name, timezone=trip.timezone, events=events, now=datetime.now(UTC)
+        )
+        return trip.name, calendar
 
     @transaction
     def cancel(self, trip_id: int, item_id: int, user_id: int):

@@ -4,3740 +4,4222 @@
  */
 
 export interface paths {
-    "/api/v1/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Register */
-        post: operations["register_api_v1_auth_register_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  '/api/v1/auth/register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Login
-         * @description Set an access JWT and a Redis-backed opaque refresh credential in HttpOnly cookies.
-         */
-        post: operations["login_api_v1_auth_login_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Register */
+    post: operations['register_api_v1_auth_register_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Refresh
-         * @description Renew the access token and sliding session using the refresh cookie; no body required.
-         */
-        post: operations["refresh_api_v1_auth_refresh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Login
+     * @description Set an access JWT and a Redis-backed opaque refresh credential in HttpOnly cookies.
+     */
+    post: operations['login_api_v1_auth_login_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Logout
-         * @description Revoke this browser's refresh session and clear both authentication cookies.
-         */
-        post: operations["logout_api_v1_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Refresh
+     * @description Renew the access token and sliding session using the refresh cookie; no body required.
+     */
+    post: operations['refresh_api_v1_auth_refresh_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Trips */
-        get: operations["list_trips_api_v1_trips_get"];
-        put?: never;
-        /** Create Trip */
-        post: operations["create_trip_api_v1_trips_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Logout
+     * @description Revoke this browser's refresh session and clear both authentication cookies.
+     */
+    post: operations['logout_api_v1_auth_logout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Trip
-         * @description Get trip details and the complete member list; trip membership required.
-         */
-        get: operations["get_trip_api_v1_trips__trip_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Trip
-         * @description Delete a trip as its Organizer; return an empty 204 response.
-         */
-        delete: operations["delete_trip_api_v1_trips__trip_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Trip
-         * @description Update supplied trip fields as Organizer; dates must remain valid together.
-         */
-        patch: operations["update_trip_api_v1_trips__trip_id__patch"];
-        trace?: never;
+    /** List Trips */
+    get: operations['list_trips_api_v1_trips_get'];
+    put?: never;
+    /** Create Trip */
+    post: operations['create_trip_api_v1_trips_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/invitations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Invitation
-         * @description Create a pending invitation by email or user_name; Organizer only.
-         */
-        post: operations["create_invitation_api_v1_trips__trip_id__invitations_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Trip
+     * @description Get trip details and the complete member list; trip membership required.
+     */
+    get: operations['get_trip_api_v1_trips__trip_id__get'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Trip
+     * @description Delete a trip as its Organizer; return an empty 204 response.
+     */
+    delete: operations['delete_trip_api_v1_trips__trip_id__delete'];
+    options?: never;
+    head?: never;
+    /**
+     * Update Trip
+     * @description Update supplied trip fields as Organizer; dates must remain valid together.
+     */
+    patch: operations['update_trip_api_v1_trips__trip_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/members/{user_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/invitations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Invitations
-         * @description List all invitations received by the current user, newest first.
-         */
-        get: operations["list_invitations_api_v1_invitations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Respond To Invitation
-         * @description Accept or decline a pending invitation; only its recipient can respond.
-         */
-        patch: operations["respond_to_invitation_api_v1_invitations_patch"];
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove Member
+     * @description Leave the trip (your own `user_id`) or, as Organizer, remove another member.
+     *
+     *     The Organizer cannot leave; delete the trip instead. The person's PENDING
+     *     proposals are withdrawn, and they are taken off the voter list of the trip's
+     *     OPEN polls, so their votes there no longer count. Closed polls, the itinerary
+     *     and chat history stay. They can be invited again later. The removed member
+     *     (or, when someone leaves, the Organizer) is notified.
+     */
+    delete: operations['remove_member_api_v1_trips__trip_id__members__user_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/proposals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Proposals
-         * @description List all proposals, statuses, counts, poll outcomes and voting history; members only.
-         *
-         *     Includes WITHDRAWN, REJECTED and CANCELLED proposals. Poll outcomes and tie
-         *     decisions are retained after cancellation. Returns an empty array when none exist.
-         */
-        get: operations["list_proposals_api_v1_trips__trip_id__proposals_get"];
-        put?: never;
-        /**
-         * Create Proposal
-         * @description Submit a PENDING proposal as a trip participant.
-         *
-         *     Activity times must be in the future and within the travel dates in the trip's timezone.
-         *     Description and non-negative estimated cost are required. At most 100 proposals
-         *     are allowed per trip, including withdrawn and canceled proposals.
-         *     Latitude and longitude may be supplied together for a confirmed venue.
-         */
-        post: operations["create_proposal_api_v1_trips__trip_id__proposals_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Create Invitation
+     * @description Create a pending invitation by email or user_name; Organizer only.
+     */
+    post: operations['create_invitation_api_v1_trips__trip_id__invitations_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/proposals/{proposal_id}/withdraw": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Withdraw Proposal
-         * @description Author only: withdraw a PENDING or OPEN proposal before the poll deadline.
-         *
-         *     An open poll is canceled without an outcome. Existing votes and history remain,
-         *     and further voting, opening a poll, or resolution is prohibited.
-         */
-        post: operations["withdraw_proposal_api_v1_proposals__proposal_id__withdraw_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Invitations
+     * @description List all invitations received by the current user, newest first.
+     */
+    get: operations['list_invitations_api_v1_invitations_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Respond To Invitation
+     * @description Accept or decline a pending invitation; only its recipient can respond.
+     */
+    patch: operations['respond_to_invitation_api_v1_invitations_patch'];
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/proposals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/proposals/{proposal_id}/poll": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Open Poll
-         * @description Organizer only: open a pending proposal's poll and snapshot all current participants.
-         *
-         *     The organizer and proposal author are eligible. Deadline must be after now and
-         *     before the activity start. The internal scheduler closes polls automatically:
-         *     more YES than NO approves and adds an itinerary item exactly once; more NO or
-         *     zero votes rejects; equal nonzero counts produces TIED. No quorum is required.
-         *     There is no public poll-closing endpoint.
-         */
-        post: operations["open_poll_api_v1_proposals__proposal_id__poll_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Proposals
+     * @description List all proposals, statuses, counts, poll outcomes and voting history; members only.
+     *
+     *     Includes WITHDRAWN, REJECTED and CANCELLED proposals. Poll outcomes and tie
+     *     decisions are retained after cancellation. Returns an empty array when none exist.
+     */
+    get: operations['list_proposals_api_v1_trips__trip_id__proposals_get'];
+    put?: never;
+    /**
+     * Create Proposal
+     * @description Submit a PENDING proposal as a trip participant.
+     *
+     *     Activity times must be in the future and within the travel dates in the trip's timezone.
+     *     Description and non-negative estimated cost are required. At most 100 proposals
+     *     are allowed per trip, including withdrawn and canceled proposals.
+     *     Latitude and longitude may be supplied together for a confirmed venue.
+     */
+    post: operations['create_proposal_api_v1_trips__trip_id__proposals_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/proposals/{proposal_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/polls/{poll_id}/vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Vote
-         * @description Cast or update one YES/NO vote as an eligible participant strictly before the deadline.
-         *
-         *     Eligibility is fixed at poll opening. Changed choices preserve the old choice in
-         *     history; repeating the current choice is idempotent. Votes are rejected at the
-         *     deadline even if the scheduler has not yet processed the poll.
-         */
-        put: operations["vote_api_v1_polls__poll_id__vote_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /**
+     * Update Proposal
+     * @description Author only: edit a PENDING proposal before the Organizer opens its poll.
+     *
+     *     Takes the same body and rules as creating a proposal and replaces every
+     *     field. Once a poll is open, or the proposal is withdrawn, it can no longer
+     *     be edited.
+     */
+    put: operations['update_proposal_api_v1_proposals__proposal_id__put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/proposals/{proposal_id}/withdraw': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/polls/{poll_id}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resolve Poll
-         * @description Organizer only: approve or reject an automatically closed, tied proposal.
-         *
-         *     Approval adds the activity to the itinerary exactly once. The original TIED
-         *     outcome and the organizer's resolution are both retained. Does not close polls.
-         */
-        post: operations["resolve_poll_api_v1_polls__poll_id__resolve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Withdraw Proposal
+     * @description Author only: withdraw a PENDING or OPEN proposal before the poll deadline.
+     *
+     *     An open poll is canceled without an outcome. Existing votes and history remain,
+     *     and further voting, opening a poll, or resolution is prohibited.
+     */
+    post: operations['withdraw_proposal_api_v1_proposals__proposal_id__withdraw_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/proposals/{proposal_id}/poll': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/itinerary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Itinerary
-         * @description Members only: retrieve active approved activities ordered by starts_at then item_id.
-         *
-         *     Canceled activities are excluded. Returns an empty array when no active items exist.
-         */
-        get: operations["get_itinerary_api_v1_trips__trip_id__itinerary_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Open Poll
+     * @description Organizer only: open a pending proposal's poll and snapshot all current participants.
+     *
+     *     The organizer and proposal author are eligible. Deadline must be after now and
+     *     before the activity start. The internal scheduler closes polls automatically:
+     *     more YES than NO approves and adds an itinerary item exactly once; more NO or
+     *     zero votes rejects; equal nonzero counts produces TIED. No quorum is required.
+     *     There is no public poll-closing endpoint.
+     */
+    post: operations['open_poll_api_v1_proposals__proposal_id__poll_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/polls/{poll_id}/vote': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/itinerary/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Cancel Itinerary Item
-         * @description Organizer only: cancel an approved activity belonging to this trip.
-         *
-         *     Sets the proposal and itinerary item to CANCELLED, preserving poll outcomes and
-         *     voting history. Already canceled items also return an empty 204 response.
-         */
-        delete: operations["cancel_itinerary_item_api_v1_trips__trip_id__itinerary__item_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /**
+     * Vote
+     * @description Cast or update one YES/NO vote as an eligible participant strictly before the deadline.
+     *
+     *     Eligibility is fixed at poll opening. Changed choices preserve the old choice in
+     *     history; repeating the current choice is idempotent. Votes are rejected at the
+     *     deadline even if the scheduler has not yet processed the poll.
+     */
+    put: operations['vote_api_v1_polls__poll_id__vote_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/polls/{poll_id}/resolve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/chat/context": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Shared Context
-         * @description Read the Trip and active itinerary used to answer AI questions.
-         */
-        get: operations["get_shared_context_api_v1_trips__trip_id__chat_context_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Resolve Poll
+     * @description Organizer only: approve or reject an automatically closed, tied proposal.
+     *
+     *     Approval adds the activity to the itinerary exactly once. The original TIED
+     *     outcome and the organizer's resolution are both retained. Does not close polls.
+     */
+    post: operations['resolve_poll_api_v1_polls__poll_id__resolve_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/itinerary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/chat/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Shared Messages
-         * @description Read the Trip's shared messages in newest-first order.
-         */
-        get: operations["list_shared_messages_api_v1_trips__trip_id__chat_messages_get"];
-        put?: never;
-        /**
-         * Post Shared Message
-         * @description Post a group message without calling AI.
-         */
-        post: operations["post_shared_message_api_v1_trips__trip_id__chat_messages_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Itinerary
+     * @description Members only: retrieve active approved activities ordered by starts_at then item_id.
+     *
+     *     Canceled activities are excluded. Returns an empty array when no active items exist.
+     */
+    get: operations['get_itinerary_api_v1_trips__trip_id__itinerary_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/itinerary.ics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/chat/ask-ai": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ask Shared Chat
-         * @description Ask AI using the preceding group messages and the current itinerary.
-         */
-        post: operations["ask_shared_chat_api_v1_trips__trip_id__chat_ask_ai_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Export Itinerary
+     * @description Members only: download the itinerary as an `.ics` file for phone and computer calendars.
+     *
+     *     One event per active activity, with its title, place, description, estimated
+     *     cost and map position. Times are in UTC, so calendars show them correctly in
+     *     any time zone. Each activity keeps the same event UID, so importing the file
+     *     again updates events instead of duplicating them. Canceled activities are left
+     *     out; an empty itinerary gives a valid calendar without events.
+     */
+    get: operations['export_itinerary_api_v1_trips__trip_id__itinerary_ics_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/itinerary/{item_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/chat/drafts/{draft_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Decide Shared Draft
-         * @description Accept or reject a draft as the member who asked AI.
-         */
-        patch: operations["decide_shared_draft_api_v1_trips__trip_id__chat_drafts__draft_id__patch"];
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Cancel Itinerary Item
+     * @description Organizer only: cancel an approved activity belonging to this trip.
+     *
+     *     Sets the proposal and itinerary item to CANCELLED, preserving poll outcomes and
+     *     voting history. Already canceled items also return an empty 204 response.
+     */
+    delete: operations['cancel_itinerary_item_api_v1_trips__trip_id__itinerary__item_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/chat/context': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/trips/{trip_id}/chats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Chats
-         * @deprecated
-         * @description List the current user's chats in the trip, most recently updated first.
-         */
-        get: operations["list_chats_api_v1_trips__trip_id__chats_get"];
-        put?: never;
-        /**
-         * Create Chat
-         * @deprecated
-         * @description Create a private chat in a trip the current user belongs to.
-         */
-        post: operations["create_chat_api_v1_trips__trip_id__chats_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Shared Context
+     * @description Read the Trip and active itinerary used to answer AI questions.
+     */
+    get: operations['get_shared_context_api_v1_trips__trip_id__chat_context_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/chat/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/chats/{chat_id}/context": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Chat Context
-         * @deprecated
-         * @description Read the current trip and active itinerary used as AI chat context.
-         */
-        get: operations["get_chat_context_api_v1_chats__chat_id__context_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Shared Messages
+     * @description Read the Trip's shared messages in newest-first order.
+     */
+    get: operations['list_shared_messages_api_v1_trips__trip_id__chat_messages_get'];
+    put?: never;
+    /**
+     * Post Shared Message
+     * @description Post a group message without calling AI.
+     */
+    post: operations['post_shared_message_api_v1_trips__trip_id__chat_messages_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/chat/ask-ai': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/chats/{chat_id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Messages
-         * @deprecated
-         * @description Read messages and their drafts, newest first, with an exclusive before_id cursor.
-         */
-        get: operations["list_messages_api_v1_chats__chat_id__messages_get"];
-        put?: never;
-        /**
-         * Send Message
-         * @deprecated
-         * @description Send a message and receive an AI reply that can contain a draft.
-         */
-        post: operations["send_message_api_v1_chats__chat_id__messages_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Ask Shared Chat
+     * @description Ask AI using the preceding group messages and the current itinerary.
+     */
+    post: operations['ask_shared_chat_api_v1_trips__trip_id__chat_ask_ai_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/chat/drafts/{draft_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/chats/{chat_id}/drafts/{draft_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Decide Draft
-         * @deprecated
-         * @description Accept or reject a draft. Accepted proposals enter the existing PENDING workflow.
-         */
-        patch: operations["decide_draft_api_v1_chats__chat_id__drafts__draft_id__patch"];
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Decide Shared Draft
+     * @description Accept or reject a draft as the member who asked AI.
+     */
+    patch: operations['decide_shared_draft_api_v1_trips__trip_id__chat_drafts__draft_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/trips/{trip_id}/chats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/chats/{chat_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete Chat
-         * @deprecated
-         * @description Delete a chat and its drafts while preserving submitted proposals.
-         */
-        delete: operations["delete_chat_api_v1_chats__chat_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Chats
+     * @deprecated
+     * @description List the current user's chats in the trip, most recently updated first.
+     */
+    get: operations['list_chats_api_v1_trips__trip_id__chats_get'];
+    put?: never;
+    /**
+     * Create Chat
+     * @deprecated
+     * @description Create a private chat in a trip the current user belongs to.
+     */
+    post: operations['create_chat_api_v1_trips__trip_id__chats_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/chats/{chat_id}/context': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/notifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Notifications
-         * @description List only your in-app history, newest ID first. Reads do not mark items read.
-         *
-         *     Pass next_before_id as before_id for the next page. Existing history remains
-         *     available after opting out. Email-only records are never exposed here.
-         */
-        get: operations["list_notifications_api_v1_notifications_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Chat Context
+     * @deprecated
+     * @description Read the current trip and active itinerary used as AI chat context.
+     */
+    get: operations['get_chat_context_api_v1_chats__chat_id__context_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/chats/{chat_id}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/notifications/unread-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Unread Count
-         * @description Count all your unread in-app notifications, independently of pagination.
-         */
-        get: operations["unread_count_api_v1_notifications_unread_count_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Messages
+     * @deprecated
+     * @description Read messages and their drafts, newest first, with an exclusive before_id cursor.
+     */
+    get: operations['list_messages_api_v1_chats__chat_id__messages_get'];
+    put?: never;
+    /**
+     * Send Message
+     * @deprecated
+     * @description Send a message and receive an AI reply that can contain a draft.
+     */
+    post: operations['send_message_api_v1_chats__chat_id__messages_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/chats/{chat_id}/drafts/{draft_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/notifications/preferences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Preferences
-         * @description Return your saved preferences. Defaults: in-app on, email off.
-         */
-        get: operations["get_preferences_api_v1_notifications_preferences_get"];
-        /**
-         * Update Preferences
-         * @description Replace both preferences. Disabling email also cancels pending deliveries.
-         *
-         *     Changes apply to future events; enabling a channel never backfills past events.
-         *     In-app history is retained. An email already submitted cannot be recalled.
-         *     SMTP must also be enabled by the server operator for email delivery.
-         */
-        put: operations["update_preferences_api_v1_notifications_preferences_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Decide Draft
+     * @deprecated
+     * @description Accept or reject a draft. Accepted proposals enter the existing PENDING workflow.
+     */
+    patch: operations['decide_draft_api_v1_chats__chat_id__drafts__draft_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/chats/{chat_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/notifications/read-all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark All Read
-         * @description Mark your unread items read, optionally only through the newest loaded ID.
-         *
-         *     Send {} to mark all currently visible items. Repeating the request is safe.
-         */
-        post: operations["mark_all_read_api_v1_notifications_read_all_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete Chat
+     * @deprecated
+     * @description Delete a chat and its drafts while preserving submitted proposals.
+     */
+    delete: operations['delete_chat_api_v1_chats__chat_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/notifications/{notification_id}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Mark Read
-         * @description Mark one item read. Repeating the request preserves its original read time.
-         */
-        patch: operations["mark_read_api_v1_notifications__notification_id__read_patch"];
-        trace?: never;
+    /**
+     * List Notifications
+     * @description List only your in-app history, newest ID first. Reads do not mark items read.
+     *
+     *     Pass next_before_id as before_id for the next page. Existing history remains
+     *     available after opting out. Email-only records are never exposed here.
+     */
+    get: operations['list_notifications_api_v1_notifications_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/notifications/test-email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send Test Email
-         * @description Email the signed-in user's stored address. No request body is needed.
-         *
-         *     Enable EMAIL_TEST_ENABLED temporarily to use this diagnostic event.
-         *     Success means provider acceptance, not confirmed inbox delivery.
-         */
-        post: operations["send_test_email_api_v1_notifications_test_email_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Unread Count
+     * @description Count all your unread in-app notifications, independently of pagination.
+     */
+    get: operations['unread_count_api_v1_notifications_unread_count_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications/preferences': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/attractions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Attractions
-         * @description Map markers for active attractions, ordered by name.
-         *
-         *     Send all four bounds for the visible map area, or none of them. When
-         *     `min_lng` is greater than `max_lng` the area crosses the antimeridian.
-         *     `category` and `city` match case-insensitively; `q` searches name, city
-         *     and address. Results contain the short `summary` for the marker pop-up.
-         */
-        get: operations["list_attractions_api_v1_attractions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Preferences
+     * @description Return your saved preferences. Defaults: in-app on, email off.
+     */
+    get: operations['get_preferences_api_v1_notifications_preferences_get'];
+    /**
+     * Update Preferences
+     * @description Replace both preferences. Disabling email also cancels pending deliveries.
+     *
+     *     Changes apply to future events; enabling a channel never backfills past events.
+     *     In-app history is retained. An email already submitted cannot be recalled.
+     *     SMTP must also be enabled by the server operator for email delivery.
+     */
+    put: operations['update_preferences_api_v1_notifications_preferences_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications/read-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/attractions/{attraction_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Attraction
-         * @description Full introduction and visiting details for an active attraction.
-         *
-         *     Use `suggested_duration_minutes` and `typical_cost` to pre-fill a proposal.
-         */
-        get: operations["get_attraction_api_v1_attractions__attraction_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Mark All Read
+     * @description Mark your unread items read, optionally only through the newest loaded ID.
+     *
+     *     Send {} to mark all currently visible items. Repeating the request is safe.
+     */
+    post: operations['mark_all_read_api_v1_notifications_read_all_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications/{notification_id}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mark Read
+     * @description Mark one item read. Repeating the request preserves its original read time.
+     */
+    patch: operations['mark_read_api_v1_notifications__notification_id__read_patch'];
+    trace?: never;
+  };
+  '/api/v1/notifications/test-email': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send Test Email
+     * @description Email the signed-in user's stored address. No request body is needed.
+     *
+     *     Enable EMAIL_TEST_ENABLED temporarily to use this diagnostic event.
+     *     Success means provider acceptance, not confirmed inbox delivery.
+     */
+    post: operations['send_test_email_api_v1_notifications_test_email_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/attractions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Attractions
+     * @description Map markers for active attractions, ordered by name.
+     *
+     *     Send all four bounds for the visible map area, or none of them. When
+     *     `min_lng` is greater than `max_lng` the area crosses the antimeridian.
+     *     `category` and `city` match case-insensitively; `q` searches name, city
+     *     and address. Results contain the short `summary` for the marker pop-up.
+     */
+    get: operations['list_attractions_api_v1_attractions_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/attractions/{attraction_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Attraction
+     * @description Full introduction and visiting details for an active attraction.
+     *
+     *     Use `suggested_duration_minutes` and `typical_cost` to pre-fill a proposal.
+     */
+    get: operations['get_attraction_api_v1_attractions__attraction_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/destinations/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Suggest Destinations
+     * @description Places to offer while a traveler types a trip destination.
+     *
+     *     Cities that have saved attractions come first, then OpenStreetMap places
+     *     (cities, regions and countries) when map search is enabled. Put the chosen
+     *     `label` in the destination field. Never fails because map search is down.
+     */
+    get: operations['suggest_destinations_api_v1_destinations_suggestions_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /** AiChatContextMember */
-        AiChatContextMember: {
-            /** User Id */
-            user_id: number;
-            /** Name */
-            name: string;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "ORGANIZER" | "MEMBER";
-        };
-        /** AiChatContextPoll */
-        AiChatContextPoll: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "OPEN" | "CLOSED" | "CANCELED";
-            /**
-             * Deadline
-             * Format: date-time
-             */
-            deadline: string;
-            /** Yes Count */
-            yes_count: number;
-            /** No Count */
-            no_count: number;
-            /** Eligible Count */
-            eligible_count: number;
-        };
-        /** AiChatContextProposal */
-        AiChatContextProposal: {
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Location */
-            location: string;
-            /** Estimated Cost */
-            estimated_cost: string;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-            /**
-             * Proposed By
-             * @description Author's name, or null after leaving the trip.
-             */
-            proposed_by: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "PENDING" | "OPEN" | "TIED" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "CANCELLED";
-            poll: components["schemas"]["AiChatContextPoll"] | null;
-        };
-        /** AiChatContextResponse */
-        AiChatContextResponse: {
-            /**
-             * Current Time
-             * Format: date-time
-             */
-            current_time: string;
-            /** Name */
-            name: string;
-            /** Destination */
-            destination: string;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Timezone */
-            timezone: string;
-            /** Members */
-            members: components["schemas"]["AiChatContextMember"][];
-            /** Proposals */
-            proposals: components["schemas"]["AiChatContextProposal"][];
-            /** Itinerary */
-            itinerary: components["schemas"]["AiChatItineraryActivity"][];
-        };
-        /** AiChatCreateRequest */
-        AiChatCreateRequest: {
-            /**
-             * Title
-             * @default New chat
-             */
-            title: string;
-        };
-        /** AiChatDraftDecisionRequest */
-        AiChatDraftDecisionRequest: {
-            /**
-             * Decision
-             * @enum {string}
-             */
-            decision: "ACCEPT" | "REJECT";
-        };
-        /** AiChatDraftResponse */
-        AiChatDraftResponse: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "PROPOSAL" | "ITINERARY";
-            /** Proposals */
-            proposals: components["schemas"]["ProposalDetails"][];
-            /** Draft Id */
-            draft_id: number;
-            /** Message Id */
-            message_id: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "PENDING" | "ACCEPTED" | "REJECTED";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Decided At */
-            decided_at: string | null;
-            /** Proposal Ids */
-            proposal_ids: number[];
-        };
-        /** AiChatItineraryActivity */
-        AiChatItineraryActivity: {
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Location */
-            location: string;
-            /** Estimated Cost */
-            estimated_cost: string;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-        };
-        /** AiChatMessagePage */
-        AiChatMessagePage: {
-            /** Messages */
-            messages: components["schemas"]["AiChatMessageResponse"][];
-            /** Next Before Id */
-            next_before_id: number | null;
-        };
-        /** AiChatMessageResponse */
-        AiChatMessageResponse: {
-            /** Message Id */
-            message_id: number;
-            /** Chat Id */
-            chat_id: number;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "USER" | "ASSISTANT";
-            /** Content */
-            content: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "PENDING" | "GENERATING" | "COMPLETED" | "FAILED" | "CANCELLED";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            draft?: components["schemas"]["AiChatDraftResponse"] | null;
-        };
-        /** AiChatSendMessageRequest */
-        AiChatSendMessageRequest: {
-            /** Content */
-            content: string;
-        };
-        /** AiChatSendMessageResponse */
-        AiChatSendMessageResponse: {
-            user_message: components["schemas"]["AiChatMessageResponse"];
-            assistant_message: components["schemas"]["AiChatMessageResponse"];
-        };
-        /** AiChatSessionResponse */
-        AiChatSessionResponse: {
-            /** Chat Id */
-            chat_id: number;
-            /** Trip Id */
-            trip_id: number;
-            /** User Id */
-            user_id: number;
-            /** Title */
-            title: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** AiChatSharedDraftResponse */
-        AiChatSharedDraftResponse: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "PROPOSAL" | "ITINERARY";
-            /** Proposals */
-            proposals: components["schemas"]["ProposalDetails"][];
-            /** Draft Id */
-            draft_id: number;
-            /** Message Id */
-            message_id: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "PENDING" | "ACCEPTED" | "REJECTED";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Decided At */
-            decided_at: string | null;
-            /** Proposal Ids */
-            proposal_ids: number[];
-            /**
-             * Asked By User Id
-             * @description Author of the original AI question, or null if no longer available.
-             */
-            asked_by_user_id: number | null;
-        };
-        /** AiChatSharedMessagePage */
-        AiChatSharedMessagePage: {
-            /** Messages */
-            messages: components["schemas"]["AiChatSharedMessageResponse"][];
-            /** Next Before Id */
-            next_before_id: number | null;
-        };
-        /** AiChatSharedMessageResponse */
-        AiChatSharedMessageResponse: {
-            /** Message Id */
-            message_id: number;
-            /** Chat Id */
-            chat_id: number;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "USER" | "ASSISTANT";
-            /** Content */
-            content: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "PENDING" | "GENERATING" | "COMPLETED" | "FAILED" | "CANCELLED";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            draft?: components["schemas"]["AiChatSharedDraftResponse"] | null;
-            /** User Id */
-            user_id: number | null;
-            /** Reply To Message Id */
-            reply_to_message_id: number | null;
-        };
-        /** AiChatSharedReply */
-        AiChatSharedReply: {
-            user_message: components["schemas"]["AiChatSharedMessageResponse"];
-            assistant_message: components["schemas"]["AiChatSharedMessageResponse"];
-        };
-        /** AttractionResponse */
-        AttractionResponse: {
-            /** Attraction Id */
-            attraction_id: number;
-            /** Name */
-            name: string;
-            /** Latitude */
-            latitude: number;
-            /** Longitude */
-            longitude: number;
-            /** Category */
-            category: string | null;
-            /** City */
-            city: string | null;
-            /** Summary */
-            summary: string;
-            /** Country */
-            country: string | null;
-            /** Address */
-            address: string | null;
-            /** Description */
-            description: string | null;
-            /** Image Url */
-            image_url: string | null;
-            /** Opening Hours */
-            opening_hours: string | null;
-            /** Suggested Duration Minutes */
-            suggested_duration_minutes: number | null;
-            /** Typical Cost */
-            typical_cost: string | null;
-            /** Currency */
-            currency: string | null;
-        };
-        /**
-         * AttractionSummaryResponse
-         * @description Lightweight map marker.
-         */
-        AttractionSummaryResponse: {
-            /** Attraction Id */
-            attraction_id: number;
-            /** Name */
-            name: string;
-            /** Latitude */
-            latitude: number;
-            /** Longitude */
-            longitude: number;
-            /** Category */
-            category: string | null;
-            /** City */
-            city: string | null;
-            /** Summary */
-            summary: string;
-        };
-        /** CreateInvitationRequest */
-        CreateInvitationRequest: {
-            /** Email */
-            email?: string | null;
-            /** User Name */
-            user_name?: string | null;
-        };
-        /**
-         * CreateProposalRequest
-         * @description Create a proposal at a curated attraction, a pinned place, or a named place.
-         *
-         *     With `attraction_id`, the server copies the attraction's coordinates; omit
-         *     `latitude`/`longitude`. `location` may be omitted or must equal the attraction
-         *     name, and omitted `title`, `description` and `estimated_cost` default to the
-         *     attraction's name, summary and typical cost (or 0). Without `attraction_id`,
-         *     `title`, `description`, `estimated_cost` and `location` are required, and a
-         *     pinned `latitude`/`longitude` pair is optional.
-         */
-        CreateProposalRequest: {
-            /** Title */
-            title?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Estimated Cost */
-            estimated_cost?: number | string | null;
-            /** Location */
-            location?: string | null;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-            /** Latitude */
-            latitude?: number | null;
-            /** Longitude */
-            longitude?: number | null;
-            /**
-             * Attraction Id
-             * @description Active attraction selected on the map.
-             */
-            attraction_id?: number | null;
-        };
-        /** CreateTripRequest */
-        CreateTripRequest: {
-            /** Name */
-            name: string;
-            /** Destination */
-            destination: string;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /**
-             * Timezone
-             * @description IANA timezone used for the trip's calendar dates, e.g. America/New_York.
-             */
-            timezone: string;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /** InvitationResponse */
-        InvitationResponse: {
-            /** Invitation Id */
-            invitation_id: number;
-            /** Trip Id */
-            trip_id: number;
-            /** Invited User Id */
-            invited_user_id: number;
-            /** Invited By User Id */
-            invited_by_user_id: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "PENDING" | "ACCEPTED" | "DECLINED";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Responded At */
-            responded_at: string | null;
-            /** Trip Name */
-            trip_name: string;
-            /** Destination */
-            destination: string;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Invited By User Name */
-            invited_by_user_name: string;
-        };
-        /** ItineraryItemResponse */
-        ItineraryItemResponse: {
-            /** Item Id */
-            item_id: number;
-            /** Trip Id */
-            trip_id: number;
-            /** Proposal Id */
-            proposal_id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Estimated Cost */
-            estimated_cost: string;
-            /** Location */
-            location: string;
-            /** Latitude */
-            latitude?: number | null;
-            /** Longitude */
-            longitude?: number | null;
-            /** Attraction Id */
-            attraction_id?: number | null;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-            /**
-             * Status
-             * @constant
-             */
-            status: "ACTIVE";
-        };
-        /** LoginRequest */
-        LoginRequest: {
-            /** User Name */
-            user_name?: string | null;
-            /** Email */
-            email?: string | null;
-            /**
-             * Password
-             * Format: password
-             */
-            password: string;
-        };
-        /** MarkAllReadRequest */
-        MarkAllReadRequest: {
-            /**
-             * Through Id
-             * @description Optional newest loaded ID; newer notifications remain unread. Omit to mark all currently visible rows.
-             */
-            through_id?: number | null;
-        };
-        /** MarkAllReadResponse */
-        MarkAllReadResponse: {
-            /** Updated Count */
-            updated_count: number;
-        };
-        /** NotificationPage */
-        NotificationPage: {
-            /** Items */
-            items: components["schemas"]["NotificationResponse"][];
-            /** Next Before Id */
-            next_before_id: number | null;
-        };
-        /** NotificationPreferences */
-        NotificationPreferences: {
-            /**
-             * In App Enabled
-             * @description Create future in-app notifications. Initially true.
-             */
-            in_app_enabled: boolean;
-            /**
-             * Email Enabled
-             * @description Queue future notification emails. Initially false.
-             */
-            email_enabled: boolean;
-        };
-        /** NotificationResponse */
-        NotificationResponse: {
-            /** Notification Id */
-            notification_id: number;
-            /**
-             * Event Type
-             * @enum {string}
-             */
-            event_type: "INVITATION_RECEIVED" | "INVITATION_ACCEPTED" | "INVITATION_DECLINED" | "PROPOSAL_CREATED" | "POLL_OPENED" | "POLL_TIED" | "ACTIVITY_APPROVED" | "ACTIVITY_REJECTED" | "ACTIVITY_CANCELLED" | "TRIP_DELETED";
-            /** Title */
-            title: string;
-            /** Message */
-            message: string;
-            /** Trip Name */
-            trip_name: string;
-            /** Trip Id */
-            trip_id: number | null;
-            /** Proposal Id */
-            proposal_id: number | null;
-            /** Invitation Id */
-            invitation_id: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Read At */
-            read_at: string | null;
-            /**
-             * Action Url
-             * @description Relative app path; null when the trip was deleted. Use resource IDs to focus a proposal/invitation.
-             */
-            action_url: string | null;
-        };
-        /** OpenPollRequest */
-        OpenPollRequest: {
-            /**
-             * Deadline
-             * Format: date-time
-             * @description Future deadline; voting stops at this instant.
-             */
-            deadline: string;
-        };
-        /** PollResolution */
-        PollResolution: {
-            /**
-             * Decision
-             * @enum {string}
-             */
-            decision: "APPROVE" | "REJECT";
-            /** Resolved By User Id */
-            resolved_by_user_id: number;
-            /**
-             * Resolved At
-             * Format: date-time
-             */
-            resolved_at: string;
-        };
-        /** PollResponse */
-        PollResponse: {
-            /** Poll Id */
-            poll_id: number;
-            /** Proposal Id */
-            proposal_id: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "OPEN" | "CLOSED" | "CANCELED";
-            /**
-             * Deadline
-             * Format: date-time
-             */
-            deadline: string;
-            /**
-             * Opened At
-             * Format: date-time
-             */
-            opened_at: string;
-            /** Closed At */
-            closed_at: string | null;
-            /**
-             * Outcome
-             * @description Original automatic poll outcome, retained after resolution and cancellation.
-             */
-            outcome: ("APPROVED" | "REJECTED" | "TIED") | null;
-            /** Yes Count */
-            yes_count: number;
-            /** No Count */
-            no_count: number;
-            /** Total Votes */
-            total_votes: number;
-            /** Eligible Voter Ids */
-            eligible_voter_ids: number[];
-            /**
-             * Votes
-             * @description One current counted choice per voter.
-             */
-            votes: components["schemas"]["VoteResponse"][];
-            /**
-             * Voting History
-             * @description All changed choices in event order.
-             */
-            voting_history: components["schemas"]["VoteResponse"][];
-            resolution: components["schemas"]["PollResolution"] | null;
-        };
-        /** ProposalDetails */
-        ProposalDetails: {
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Estimated Cost */
-            estimated_cost: string;
-            /** Location */
-            location: string;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-        };
-        /** ProposalResponse */
-        ProposalResponse: {
-            /** Proposal Id */
-            proposal_id: number;
-            /** Trip Id */
-            trip_id: number;
-            /** Author Id */
-            author_id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Estimated Cost */
-            estimated_cost: string;
-            /** Location */
-            location: string;
-            /** Latitude */
-            latitude?: number | null;
-            /** Longitude */
-            longitude?: number | null;
-            /** Attraction Id */
-            attraction_id?: number | null;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "PENDING" | "OPEN" | "TIED" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "CANCELLED";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            poll?: components["schemas"]["PollResponse"] | null;
-        };
-        /** RegisterRequest */
-        RegisterRequest: {
-            /** User Name */
-            user_name: string;
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /**
-             * Password
-             * Format: password
-             */
-            password: string;
-        };
-        /** ResolvePollRequest */
-        ResolvePollRequest: {
-            /**
-             * Decision
-             * @enum {string}
-             */
-            decision: "APPROVE" | "REJECT";
-        };
-        /** RespondInvitationRequest */
-        RespondInvitationRequest: {
-            /** Invitation Id */
-            invitation_id: number;
-            /**
-             * Decision
-             * @enum {string}
-             */
-            decision: "ACCEPT" | "DECLINE";
-        };
-        /** TestEmailResponse */
-        TestEmailResponse: {
-            /**
-             * Status
-             * @default accepted
-             * @constant
-             */
-            status: "accepted";
-            /** Message Id */
-            message_id: string;
-        };
-        /** TripDetailResponse */
-        TripDetailResponse: {
-            /** Trip Id */
-            trip_id: number;
-            /** Name */
-            name: string;
-            /** Destination */
-            destination: string;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Timezone */
-            timezone: string;
-            /** Organizer Id */
-            organizer_id: number;
-            /** Members */
-            members: components["schemas"]["TripMemberResponse"][];
-        };
-        /** TripMemberResponse */
-        TripMemberResponse: {
-            /** User Id */
-            user_id: number;
-            /** User Name */
-            user_name: string;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "ORGANIZER" | "MEMBER";
-            /**
-             * Joined At
-             * Format: date-time
-             */
-            joined_at: string;
-        };
-        /** TripResponse */
-        TripResponse: {
-            /** Trip Id */
-            trip_id: number;
-            /** Name */
-            name: string;
-            /** Destination */
-            destination: string;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Timezone */
-            timezone: string;
-            /** Organizer Id */
-            organizer_id: number;
-        };
-        /** UnreadCountResponse */
-        UnreadCountResponse: {
-            /** Unread Count */
-            unread_count: number;
-        };
-        /**
-         * UpdateTripRequest
-         * @description Partial trip-update request VO; fields match CreateTripRequest.
-         */
-        UpdateTripRequest: {
-            /** Name */
-            name?: string | null;
-            /** Destination */
-            destination?: string | null;
-            /** Start Date */
-            start_date?: string | null;
-            /** End Date */
-            end_date?: string | null;
-            /**
-             * Timezone
-             * @description IANA timezone used for the trip's calendar dates, e.g. America/New_York.
-             */
-            timezone?: string | null;
-        };
-        /** UserResponse */
-        UserResponse: {
-            /** User Name */
-            user_name: string;
-            /** User Id */
-            user_id: number;
-            /** Email */
-            email: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
-        };
-        /** VoteRequest */
-        VoteRequest: {
-            /**
-             * Choice
-             * @enum {string}
-             */
-            choice: "YES" | "NO";
-        };
-        /** VoteResponse */
-        VoteResponse: {
-            /**
-             * Choice
-             * @enum {string}
-             */
-            choice: "YES" | "NO";
-            /** Poll Id */
-            poll_id: number;
-            /** User Id */
-            user_id: number;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
+  schemas: {
+    /** AiChatContextMember */
+    AiChatContextMember: {
+      /** User Id */
+      user_id: number;
+      /** Name */
+      name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'ORGANIZER' | 'MEMBER';
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** AiChatContextPoll */
+    AiChatContextPoll: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'OPEN' | 'CLOSED' | 'CANCELED';
+      /**
+       * Deadline
+       * Format: date-time
+       */
+      deadline: string;
+      /** Yes Count */
+      yes_count: number;
+      /** No Count */
+      no_count: number;
+      /** Eligible Count */
+      eligible_count: number;
+    };
+    /** AiChatContextProposal */
+    AiChatContextProposal: {
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /** Location */
+      location: string;
+      /** Estimated Cost */
+      estimated_cost: string;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /**
+       * Proposed By
+       * @description Author's name, or null after leaving the trip.
+       */
+      proposed_by: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'PENDING'
+        | 'OPEN'
+        | 'TIED'
+        | 'APPROVED'
+        | 'REJECTED'
+        | 'WITHDRAWN'
+        | 'CANCELLED';
+      poll: components['schemas']['AiChatContextPoll'] | null;
+    };
+    /** AiChatContextResponse */
+    AiChatContextResponse: {
+      /**
+       * Current Time
+       * Format: date-time
+       */
+      current_time: string;
+      /** Name */
+      name: string;
+      /** Destination */
+      destination: string;
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string;
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string;
+      /** Timezone */
+      timezone: string;
+      /** Members */
+      members: components['schemas']['AiChatContextMember'][];
+      /** Proposals */
+      proposals: components['schemas']['AiChatContextProposal'][];
+      /** Itinerary */
+      itinerary: components['schemas']['AiChatItineraryActivity'][];
+    };
+    /** AiChatCreateRequest */
+    AiChatCreateRequest: {
+      /**
+       * Title
+       * @default New chat
+       */
+      title: string;
+    };
+    /**
+     * AiChatDraftActivity
+     * @description One drafted activity, with where it is on the map and what the place is.
+     */
+    AiChatDraftActivity: {
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /** Estimated Cost */
+      estimated_cost: string;
+      /** Location */
+      location: string;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /**
+       * Latitude
+       * @description Venue latitude, or null.
+       */
+      latitude?: number | null;
+      /**
+       * Longitude
+       * @description Venue longitude, or null.
+       */
+      longitude?: number | null;
+      /**
+       * Place Summary
+       * @description One or two sentences introducing the place itself, or null.
+       */
+      place_summary?: string | null;
+    };
+    /** AiChatDraftDecisionRequest */
+    AiChatDraftDecisionRequest: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'ACCEPT' | 'REJECT';
+    };
+    /** AiChatDraftResponse */
+    AiChatDraftResponse: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'PROPOSAL' | 'ITINERARY';
+      /** Proposals */
+      proposals: components['schemas']['AiChatDraftActivity'][];
+      /** Draft Id */
+      draft_id: number;
+      /** Message Id */
+      message_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Decided At */
+      decided_at: string | null;
+      /** Proposal Ids */
+      proposal_ids: number[];
+    };
+    /** AiChatItineraryActivity */
+    AiChatItineraryActivity: {
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /** Location */
+      location: string;
+      /** Estimated Cost */
+      estimated_cost: string;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+    };
+    /** AiChatMessagePage */
+    AiChatMessagePage: {
+      /** Messages */
+      messages: components['schemas']['AiChatMessageResponse'][];
+      /** Next Before Id */
+      next_before_id: number | null;
+    };
+    /** AiChatMessageResponse */
+    AiChatMessageResponse: {
+      /** Message Id */
+      message_id: number;
+      /** Chat Id */
+      chat_id: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'USER' | 'ASSISTANT';
+      /** Content */
+      content: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'PENDING' | 'GENERATING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      draft?: components['schemas']['AiChatDraftResponse'] | null;
+    };
+    /** AiChatSendMessageRequest */
+    AiChatSendMessageRequest: {
+      /** Content */
+      content: string;
+    };
+    /** AiChatSendMessageResponse */
+    AiChatSendMessageResponse: {
+      user_message: components['schemas']['AiChatMessageResponse'];
+      assistant_message: components['schemas']['AiChatMessageResponse'];
+    };
+    /** AiChatSessionResponse */
+    AiChatSessionResponse: {
+      /** Chat Id */
+      chat_id: number;
+      /** Trip Id */
+      trip_id: number;
+      /** User Id */
+      user_id: number;
+      /** Title */
+      title: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** AiChatSharedDraftResponse */
+    AiChatSharedDraftResponse: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'PROPOSAL' | 'ITINERARY';
+      /** Proposals */
+      proposals: components['schemas']['AiChatDraftActivity'][];
+      /** Draft Id */
+      draft_id: number;
+      /** Message Id */
+      message_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Decided At */
+      decided_at: string | null;
+      /** Proposal Ids */
+      proposal_ids: number[];
+      /**
+       * Asked By User Id
+       * @description Author of the original AI question, or null if no longer available.
+       */
+      asked_by_user_id: number | null;
+    };
+    /** AiChatSharedMessagePage */
+    AiChatSharedMessagePage: {
+      /** Messages */
+      messages: components['schemas']['AiChatSharedMessageResponse'][];
+      /** Next Before Id */
+      next_before_id: number | null;
+    };
+    /** AiChatSharedMessageResponse */
+    AiChatSharedMessageResponse: {
+      /** Message Id */
+      message_id: number;
+      /** Chat Id */
+      chat_id: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'USER' | 'ASSISTANT';
+      /** Content */
+      content: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'PENDING' | 'GENERATING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      draft?: components['schemas']['AiChatSharedDraftResponse'] | null;
+      /** User Id */
+      user_id: number | null;
+      /** Reply To Message Id */
+      reply_to_message_id: number | null;
+    };
+    /** AiChatSharedReply */
+    AiChatSharedReply: {
+      user_message: components['schemas']['AiChatSharedMessageResponse'];
+      assistant_message: components['schemas']['AiChatSharedMessageResponse'];
+    };
+    /** AttractionResponse */
+    AttractionResponse: {
+      /** Attraction Id */
+      attraction_id: number;
+      /** Name */
+      name: string;
+      /** Latitude */
+      latitude: number;
+      /** Longitude */
+      longitude: number;
+      /** Category */
+      category: string | null;
+      /** City */
+      city: string | null;
+      /** Summary */
+      summary: string;
+      /** Country */
+      country: string | null;
+      /** Address */
+      address: string | null;
+      /** Description */
+      description: string | null;
+      /** Image Url */
+      image_url: string | null;
+      /** Opening Hours */
+      opening_hours: string | null;
+      /** Suggested Duration Minutes */
+      suggested_duration_minutes: number | null;
+      /** Typical Cost */
+      typical_cost: string | null;
+      /** Currency */
+      currency: string | null;
+    };
+    /**
+     * AttractionSummaryResponse
+     * @description Lightweight map marker.
+     */
+    AttractionSummaryResponse: {
+      /** Attraction Id */
+      attraction_id: number;
+      /** Name */
+      name: string;
+      /** Latitude */
+      latitude: number;
+      /** Longitude */
+      longitude: number;
+      /** Category */
+      category: string | null;
+      /** City */
+      city: string | null;
+      /** Summary */
+      summary: string;
+    };
+    /** CreateInvitationRequest */
+    CreateInvitationRequest: {
+      /** Email */
+      email?: string | null;
+      /** User Name */
+      user_name?: string | null;
+    };
+    /**
+     * CreateProposalRequest
+     * @description Create a proposal at a curated attraction, a pinned place, or a named place.
+     *
+     *     With `attraction_id`, the server copies the attraction's coordinates; omit
+     *     `latitude`/`longitude`. `location` may be omitted or must equal the attraction
+     *     name, and omitted `title`, `description` and `estimated_cost` default to the
+     *     attraction's name, summary and typical cost (or 0). Without `attraction_id`,
+     *     `title`, `description`, `estimated_cost` and `location` are required, and a
+     *     pinned `latitude`/`longitude` pair is optional.
+     */
+    CreateProposalRequest: {
+      /** Title */
+      title?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Estimated Cost */
+      estimated_cost?: number | string | null;
+      /** Location */
+      location?: string | null;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /**
+       * Attraction Id
+       * @description Active attraction selected on the map.
+       */
+      attraction_id?: number | null;
+    };
+    /** CreateTripRequest */
+    CreateTripRequest: {
+      /** Name */
+      name: string;
+      /** Destination */
+      destination: string;
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string;
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string;
+      /**
+       * Timezone
+       * @description IANA timezone used for the trip's calendar dates, e.g. America/New_York.
+       */
+      timezone: string;
+    };
+    /**
+     * DestinationLocation
+     * @description Geocoded destination: its center and the area to show on a map.
+     */
+    DestinationLocation: {
+      /** Latitude */
+      latitude: number;
+      /** Longitude */
+      longitude: number;
+      /** South */
+      south: number;
+      /** West */
+      west: number;
+      /** North */
+      north: number;
+      /**
+       * East
+       * @description Greater than west unless the area crosses 180°.
+       */
+      east: number;
+    };
+    /** DestinationSuggestionResponse */
+    DestinationSuggestionResponse: {
+      /**
+       * Label
+       * @description Text to put in the destination field, e.g. "Paris, France".
+       */
+      label: string;
+      /**
+       * Name
+       * @description The place itself, e.g. "Paris".
+       */
+      name: string;
+      /** Country */
+      country: string | null;
+      /**
+       * Source
+       * @description map: OpenStreetMap search; attractions: a city with saved attractions.
+       * @enum {string}
+       */
+      source: 'map' | 'attractions';
+    };
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components['schemas']['ValidationError'][];
+    };
+    /** InvitationResponse */
+    InvitationResponse: {
+      /** Invitation Id */
+      invitation_id: number;
+      /** Trip Id */
+      trip_id: number;
+      /** Invited User Id */
+      invited_user_id: number;
+      /** Invited By User Id */
+      invited_by_user_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Responded At */
+      responded_at: string | null;
+      /** Trip Name */
+      trip_name: string;
+      /** Destination */
+      destination: string;
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string;
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string;
+      /** Invited By User Name */
+      invited_by_user_name: string;
+    };
+    /** ItineraryItemResponse */
+    ItineraryItemResponse: {
+      /** Item Id */
+      item_id: number;
+      /** Trip Id */
+      trip_id: number;
+      /** Proposal Id */
+      proposal_id: number;
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /** Estimated Cost */
+      estimated_cost: string;
+      /** Location */
+      location: string;
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /** Attraction Id */
+      attraction_id?: number | null;
+      /** Place Summary */
+      place_summary?: string | null;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /**
+       * Status
+       * @constant
+       */
+      status: 'ACTIVE';
+    };
+    /** LoginRequest */
+    LoginRequest: {
+      /** User Name */
+      user_name?: string | null;
+      /** Email */
+      email?: string | null;
+      /**
+       * Password
+       * Format: password
+       */
+      password: string;
+    };
+    /** MarkAllReadRequest */
+    MarkAllReadRequest: {
+      /**
+       * Through Id
+       * @description Optional newest loaded ID; newer notifications remain unread. Omit to mark all currently visible rows.
+       */
+      through_id?: number | null;
+    };
+    /** MarkAllReadResponse */
+    MarkAllReadResponse: {
+      /** Updated Count */
+      updated_count: number;
+    };
+    /** NotificationPage */
+    NotificationPage: {
+      /** Items */
+      items: components['schemas']['NotificationResponse'][];
+      /** Next Before Id */
+      next_before_id: number | null;
+    };
+    /** NotificationPreferences */
+    NotificationPreferences: {
+      /**
+       * In App Enabled
+       * @description Create future in-app notifications. Initially true.
+       */
+      in_app_enabled: boolean;
+      /**
+       * Email Enabled
+       * @description Queue future notification emails. Initially false.
+       */
+      email_enabled: boolean;
+    };
+    /** NotificationResponse */
+    NotificationResponse: {
+      /** Notification Id */
+      notification_id: number;
+      /**
+       * Event Type
+       * @enum {string}
+       */
+      event_type:
+        | 'INVITATION_RECEIVED'
+        | 'INVITATION_ACCEPTED'
+        | 'INVITATION_DECLINED'
+        | 'PROPOSAL_CREATED'
+        | 'POLL_OPENED'
+        | 'POLL_TIED'
+        | 'ACTIVITY_APPROVED'
+        | 'ACTIVITY_REJECTED'
+        | 'ACTIVITY_CANCELLED'
+        | 'TRIP_DELETED'
+        | 'MEMBER_LEFT'
+        | 'MEMBER_REMOVED';
+      /** Title */
+      title: string;
+      /** Message */
+      message: string;
+      /** Trip Name */
+      trip_name: string;
+      /** Trip Id */
+      trip_id: number | null;
+      /** Proposal Id */
+      proposal_id: number | null;
+      /** Invitation Id */
+      invitation_id: number | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Read At */
+      read_at: string | null;
+      /**
+       * Action Url
+       * @description Relative app path; null when the trip was deleted. Use resource IDs to focus a proposal/invitation.
+       */
+      action_url: string | null;
+    };
+    /** OpenPollRequest */
+    OpenPollRequest: {
+      /**
+       * Deadline
+       * Format: date-time
+       * @description Future deadline; voting stops at this instant.
+       */
+      deadline: string;
+    };
+    /** PollResolution */
+    PollResolution: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'APPROVE' | 'REJECT';
+      /** Resolved By User Id */
+      resolved_by_user_id: number;
+      /**
+       * Resolved At
+       * Format: date-time
+       */
+      resolved_at: string;
+    };
+    /** PollResponse */
+    PollResponse: {
+      /** Poll Id */
+      poll_id: number;
+      /** Proposal Id */
+      proposal_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'OPEN' | 'CLOSED' | 'CANCELED';
+      /**
+       * Deadline
+       * Format: date-time
+       */
+      deadline: string;
+      /**
+       * Opened At
+       * Format: date-time
+       */
+      opened_at: string;
+      /** Closed At */
+      closed_at: string | null;
+      /**
+       * Outcome
+       * @description Original automatic poll outcome, retained after resolution and cancellation.
+       */
+      outcome: ('APPROVED' | 'REJECTED' | 'TIED') | null;
+      /** Yes Count */
+      yes_count: number;
+      /** No Count */
+      no_count: number;
+      /** Total Votes */
+      total_votes: number;
+      /** Eligible Voter Ids */
+      eligible_voter_ids: number[];
+      /**
+       * Votes
+       * @description One current counted choice per voter.
+       */
+      votes: components['schemas']['VoteResponse'][];
+      /**
+       * Voting History
+       * @description All changed choices in event order.
+       */
+      voting_history: components['schemas']['VoteResponse'][];
+      resolution: components['schemas']['PollResolution'] | null;
+    };
+    /** ProposalResponse */
+    ProposalResponse: {
+      /** Proposal Id */
+      proposal_id: number;
+      /** Trip Id */
+      trip_id: number;
+      /** Author Id */
+      author_id: number;
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /** Estimated Cost */
+      estimated_cost: string;
+      /** Location */
+      location: string;
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /** Attraction Id */
+      attraction_id?: number | null;
+      /**
+       * Place Summary
+       * @description Short introduction of the place for map pop-ups; null for typed-in places.
+       */
+      place_summary?: string | null;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'PENDING'
+        | 'OPEN'
+        | 'TIED'
+        | 'APPROVED'
+        | 'REJECTED'
+        | 'WITHDRAWN'
+        | 'CANCELLED';
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      poll?: components['schemas']['PollResponse'] | null;
+    };
+    /** RegisterRequest */
+    RegisterRequest: {
+      /** User Name */
+      user_name: string;
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /**
+       * Password
+       * Format: password
+       */
+      password: string;
+    };
+    /** ResolvePollRequest */
+    ResolvePollRequest: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'APPROVE' | 'REJECT';
+    };
+    /** RespondInvitationRequest */
+    RespondInvitationRequest: {
+      /** Invitation Id */
+      invitation_id: number;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'ACCEPT' | 'DECLINE';
+    };
+    /** TestEmailResponse */
+    TestEmailResponse: {
+      /**
+       * Status
+       * @default accepted
+       * @constant
+       */
+      status: 'accepted';
+      /** Message Id */
+      message_id: string;
+    };
+    /** TripDetailResponse */
+    TripDetailResponse: {
+      /** Trip Id */
+      trip_id: number;
+      /** Name */
+      name: string;
+      /** Destination */
+      destination: string;
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string;
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string;
+      /** Timezone */
+      timezone: string;
+      /** Organizer Id */
+      organizer_id: number;
+      /** @description Looked up from the destination text; null when it could not be found. */
+      destination_location?:
+        components['schemas']['DestinationLocation'] | null;
+      /** Members */
+      members: components['schemas']['TripMemberResponse'][];
+    };
+    /** TripMemberResponse */
+    TripMemberResponse: {
+      /** User Id */
+      user_id: number;
+      /** User Name */
+      user_name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'ORGANIZER' | 'MEMBER';
+      /**
+       * Joined At
+       * Format: date-time
+       */
+      joined_at: string;
+    };
+    /** TripResponse */
+    TripResponse: {
+      /** Trip Id */
+      trip_id: number;
+      /** Name */
+      name: string;
+      /** Destination */
+      destination: string;
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string;
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string;
+      /** Timezone */
+      timezone: string;
+      /** Organizer Id */
+      organizer_id: number;
+      /** @description Looked up from the destination text; null when it could not be found. */
+      destination_location?:
+        components['schemas']['DestinationLocation'] | null;
+    };
+    /** UnreadCountResponse */
+    UnreadCountResponse: {
+      /** Unread Count */
+      unread_count: number;
+    };
+    /**
+     * UpdateProposalRequest
+     * @description Replace a proposal's details; the same fields and rules as creating one.
+     *
+     *     Send the complete proposal, including the place: `attraction_id`, a named
+     *     place with an optional pin, or a named place only. Fields left out are cleared
+     *     or defaulted exactly as on creation.
+     */
+    UpdateProposalRequest: {
+      /** Title */
+      title?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Estimated Cost */
+      estimated_cost?: number | string | null;
+      /** Location */
+      location?: string | null;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /**
+       * Attraction Id
+       * @description Active attraction selected on the map.
+       */
+      attraction_id?: number | null;
+    };
+    /**
+     * UpdateTripRequest
+     * @description Partial trip-update request VO; fields match CreateTripRequest.
+     */
+    UpdateTripRequest: {
+      /** Name */
+      name?: string | null;
+      /** Destination */
+      destination?: string | null;
+      /** Start Date */
+      start_date?: string | null;
+      /** End Date */
+      end_date?: string | null;
+      /**
+       * Timezone
+       * @description IANA timezone used for the trip's calendar dates, e.g. America/New_York.
+       */
+      timezone?: string | null;
+    };
+    /** UserResponse */
+    UserResponse: {
+      /** User Name */
+      user_name: string;
+      /** User Id */
+      user_id: number;
+      /** Email */
+      email: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** ValidationError */
+    ValidationError: {
+      /** Location */
+      loc: (string | number)[];
+      /** Message */
+      msg: string;
+      /** Error Type */
+      type: string;
+      /** Input */
+      input?: unknown;
+      /** Context */
+      ctx?: Record<string, never>;
+    };
+    /** VoteRequest */
+    VoteRequest: {
+      /**
+       * Choice
+       * @enum {string}
+       */
+      choice: 'YES' | 'NO';
+    };
+    /** VoteResponse */
+    VoteResponse: {
+      /**
+       * Choice
+       * @enum {string}
+       */
+      choice: 'YES' | 'NO';
+      /** Poll Id */
+      poll_id: number;
+      /** User Id */
+      user_id: number;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    register_api_v1_auth_register_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Email or username is already registered. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  register_api_v1_auth_register_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    login_api_v1_auth_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Invalid login credentials. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Redis authentication storage unavailable. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterRequest'];
+      };
     };
-    refresh_api_v1_auth_refresh_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Refresh credential absent, invalid, revoked or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Redis authentication storage unavailable. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+        content: {
+          'application/json': components['schemas']['UserResponse'];
         };
+      };
+      /** @description Email or username is already registered. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    logout_api_v1_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Cookies cleared but Redis revocation failed. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+  };
+  login_api_v1_auth_login_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    list_trips_api_v1_trips_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TripResponse"][];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+      };
     };
-    create_trip_api_v1_trips_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTripRequest"];
-            };
+        content: {
+          'application/json': components['schemas']['UserResponse'];
         };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TripResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Invalid login credentials. */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description Redis authentication storage unavailable. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
-    get_trip_api_v1_trips__trip_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Trip ID */
-                trip_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TripDetailResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  refresh_api_v1_auth_refresh_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    delete_trip_api_v1_trips__trip_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Trip ID */
-                trip_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Organizer required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['UserResponse'];
         };
+      };
+      /** @description Refresh credential absent, invalid, revoked or expired. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Redis authentication storage unavailable. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
-    update_trip_api_v1_trips__trip_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Trip ID */
-                trip_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTripRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TripResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Organizer required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid update or start_date later than end_date. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+  };
+  logout_api_v1_auth_logout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    create_invitation_api_v1_trips__trip_id__invitations_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Trip ID */
-                trip_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateInvitationRequest"];
-            };
+        content?: never;
+      };
+      /** @description Cookies cleared but Redis revocation failed. */
+      503: {
+        headers: {
+          [name: string]: unknown;
         };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitationResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Organizer required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip or registered recipient not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Already a member or invitation already pending. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+        content?: never;
+      };
     };
-    list_invitations_api_v1_invitations_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitationResponse"][];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+  };
+  list_trips_api_v1_trips_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    respond_to_invitation_api_v1_invitations_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RespondInvitationRequest"];
-            };
+        content: {
+          'application/json': components['schemas']['TripResponse'][];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitationResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Only the recipient can respond. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invitation or trip not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Already answered, already a member, or trip is full. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
+      };
     };
-    list_proposals_api_v1_trips__trip_id__proposals_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalResponse"][];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  create_trip_api_v1_trips_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    create_proposal_api_v1_trips__trip_id__proposals_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateProposalRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip already contains 100 proposals. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTripRequest'];
+      };
     };
-    withdraw_proposal_api_v1_proposals__proposal_id__withdraw_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                proposal_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Proposal is not PENDING/OPEN or poll deadline has passed. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['TripResponse'];
         };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    open_poll_api_v1_proposals__proposal_id__poll_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                proposal_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OpenPollRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PollResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Proposal is not PENDING or already has a poll. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  get_trip_api_v1_trips__trip_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Trip ID */
+        trip_id: number;
+      };
+      cookie?: never;
     };
-    vote_api_v1_polls__poll_id__vote_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                poll_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VoteRequest"];
-            };
+        content: {
+          'application/json': components['schemas']['TripDetailResponse'];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoteResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Poll/proposal is not OPEN or deadline reached. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
+      };
+      /** @description Trip membership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    resolve_poll_api_v1_polls__poll_id__resolve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                poll_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolvePollRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Poll has no unresolved TIED proposal. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  delete_trip_api_v1_trips__trip_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Trip ID */
+        trip_id: number;
+      };
+      cookie?: never;
     };
-    get_itinerary_api_v1_trips__trip_id__itinerary_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItineraryItemResponse"][];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content?: never;
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
+      };
+      /** @description Organizer required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    cancel_itinerary_item_api_v1_trips__trip_id__itinerary__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-                item_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Required membership, authorship, organizer role, or eligibility missing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requested resource not found in this trip. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  update_trip_api_v1_trips__trip_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Trip ID */
+        trip_id: number;
+      };
+      cookie?: never;
     };
-    get_shared_context_api_v1_trips__trip_id__chat_context_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatContextResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTripRequest'];
+      };
     };
-    list_shared_messages_api_v1_trips__trip_id__chat_messages_get: {
-        parameters: {
-            query?: {
-                before_id?: number | null;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatSharedMessagePage"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['TripResponse'];
         };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Organizer required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid update or start_date later than end_date. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
-    post_shared_message_api_v1_trips__trip_id__chat_messages_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiChatSendMessageRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatSharedMessageResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  remove_member_api_v1_trips__trip_id__members__user_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Trip ID */
+        trip_id: number;
+        /** @description Member to remove; your own ID to leave. */
+        user_id: number;
+      };
+      cookie?: never;
     };
-    ask_shared_chat_api_v1_trips__trip_id__chat_ask_ai_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiChatSendMessageRequest"];
-            };
+        content?: never;
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatSharedReply"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Another AI reply is still being generated. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description The AI provider failed; see X-AI-Error-Code. */
-            502: {
-                headers: {
-                    /** @description Stable failure code. */
-                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No AI provider is configured. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The AI provider timed out. */
-            504: {
-                headers: {
-                    /** @description Stable failure code. */
-                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+        content?: never;
+      };
+      /** @description Membership required, or Organizer required to remove others. */
+      403: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
+      };
+      /** @description Trip or member not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The Organizer cannot leave or be removed. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    decide_shared_draft_api_v1_trips__trip_id__chat_drafts__draft_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-                draft_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiChatDraftDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatSharedDraftResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Draft decision conflicts or the trip proposal limit is reached. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid decision or draft proposals. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+  };
+  create_invitation_api_v1_trips__trip_id__invitations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Trip ID */
+        trip_id: number;
+      };
+      cookie?: never;
     };
-    list_chats_api_v1_trips__trip_id__chats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatSessionResponse"][];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateInvitationRequest'];
+      };
     };
-    create_chat_api_v1_trips__trip_id__chats_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trip_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiChatCreateRequest"];
-            };
+        content: {
+          'application/json': components['schemas']['InvitationResponse'];
         };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatSessionResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
+      };
+      /** @description Organizer required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip or registered recipient not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Already a member or invitation already pending. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    get_chat_context_api_v1_chats__chat_id__context_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatContextResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  list_invitations_api_v1_invitations_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    list_messages_api_v1_chats__chat_id__messages_get: {
-        parameters: {
-            query?: {
-                before_id?: number | null;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                chat_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatMessagePage"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['InvitationResponse'][];
         };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
-    send_message_api_v1_chats__chat_id__messages_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiChatSendMessageRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatSendMessageResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Another AI reply is still being generated. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description The AI provider failed; see X-AI-Error-Code. */
-            502: {
-                headers: {
-                    /** @description Stable failure code. */
-                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No AI provider is configured. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The AI provider timed out. */
-            504: {
-                headers: {
-                    /** @description Stable failure code. */
-                    "X-AI-Error-Code"?: "TIMEOUT" | "PROVIDER_AUTH" | "PROVIDER_QUOTA" | "PROVIDER_RATE_LIMIT" | "PROVIDER_REJECTED" | "PROVIDER_UNAVAILABLE" | "INVALID_REPLY" | "INTERNAL";
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+  };
+  respond_to_invitation_api_v1_invitations_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    decide_draft_api_v1_chats__chat_id__drafts__draft_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_id: number;
-                draft_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiChatDraftDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiChatDraftResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Draft decision conflicts or the trip proposal limit is reached. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid decision or draft proposals. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RespondInvitationRequest'];
+      };
     };
-    delete_chat_api_v1_chats__chat_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip membership or chat ownership required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Trip, chat, or draft not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['InvitationResponse'];
         };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the recipient can respond. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invitation or trip not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Already answered, already a member, or trip is full. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    list_notifications_api_v1_notifications_get: {
-        parameters: {
-            query?: {
-                unread_only?: boolean;
-                before_id?: number | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationPage"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  list_proposals_api_v1_trips__trip_id__proposals_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
     };
-    unread_count_api_v1_notifications_unread_count_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UnreadCountResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+        content: {
+          'application/json': components['schemas']['ProposalResponse'][];
         };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    get_preferences_api_v1_notifications_preferences_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationPreferences"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+  };
+  create_proposal_api_v1_trips__trip_id__proposals_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
     };
-    update_preferences_api_v1_notifications_preferences_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NotificationPreferences"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationPreferences"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description CSRF validation failed. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateProposalRequest'];
+      };
     };
-    mark_all_read_api_v1_notifications_read_all_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarkAllReadRequest"];
-            };
+        content: {
+          'application/json': components['schemas']['ProposalResponse'];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarkAllReadResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description CSRF validation failed. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip already contains 100 proposals. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    mark_read_api_v1_notifications__notification_id__read_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                notification_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description CSRF validation failed. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Notification absent or not in your in-app inbox. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  update_proposal_api_v1_proposals__proposal_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        proposal_id: number;
+      };
+      cookie?: never;
     };
-    send_test_email_api_v1_notifications_test_email_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TestEmailResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description CSRF validation failed. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Test email event is disabled. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Email submission failed; delivery may be uncertain after a timeout. */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Email sending is disabled. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateProposalRequest'];
+      };
     };
-    list_attractions_api_v1_attractions_get: {
-        parameters: {
-            query?: {
-                min_lat?: number | null;
-                max_lat?: number | null;
-                min_lng?: number | null;
-                max_lng?: number | null;
-                category?: string | null;
-                city?: string | null;
-                q?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AttractionSummaryResponse"][];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Incomplete or invalid map bounds. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+        content: {
+          'application/json': components['schemas']['ProposalResponse'];
         };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the proposal author can edit it. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Proposal is no longer PENDING or a poll was opened. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
     };
-    get_attraction_api_v1_attractions__attraction_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                attraction_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AttractionResponse"];
-                };
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Attraction not found or no longer available. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  withdraw_proposal_api_v1_proposals__proposal_id__withdraw_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        proposal_id: number;
+      };
+      cookie?: never;
     };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProposalResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Proposal is not PENDING/OPEN or poll deadline has passed. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  open_poll_api_v1_proposals__proposal_id__poll_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        proposal_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpenPollRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PollResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Proposal is not PENDING or already has a poll. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  vote_api_v1_polls__poll_id__vote_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        poll_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VoteRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VoteResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Poll/proposal is not OPEN or deadline reached. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  resolve_poll_api_v1_polls__poll_id__resolve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        poll_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResolvePollRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProposalResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Poll has no unresolved TIED proposal. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_itinerary_api_v1_trips__trip_id__itinerary_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ItineraryItemResponse'][];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  export_itinerary_api_v1_trips__trip_id__itinerary_ics_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description iCalendar file with one event per active itinerary activity. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/calendar': string;
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  cancel_itinerary_item_api_v1_trips__trip_id__itinerary__item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+        item_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Required membership, authorship, organizer role, or eligibility missing */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested resource not found in this trip. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_shared_context_api_v1_trips__trip_id__chat_context_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatContextResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_shared_messages_api_v1_trips__trip_id__chat_messages_get: {
+    parameters: {
+      query?: {
+        before_id?: number | null;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatSharedMessagePage'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  post_shared_message_api_v1_trips__trip_id__chat_messages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AiChatSendMessageRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatSharedMessageResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ask_shared_chat_api_v1_trips__trip_id__chat_ask_ai_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AiChatSendMessageRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatSharedReply'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Another AI reply is still being generated. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description The AI provider failed; see X-AI-Error-Code. */
+      502: {
+        headers: {
+          /** @description Stable failure code. */
+          'X-AI-Error-Code'?:
+            | 'TIMEOUT'
+            | 'PROVIDER_AUTH'
+            | 'PROVIDER_QUOTA'
+            | 'PROVIDER_RATE_LIMIT'
+            | 'PROVIDER_REJECTED'
+            | 'PROVIDER_UNAVAILABLE'
+            | 'INVALID_REPLY'
+            | 'INTERNAL';
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No AI provider is configured. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The AI provider timed out. */
+      504: {
+        headers: {
+          /** @description Stable failure code. */
+          'X-AI-Error-Code'?:
+            | 'TIMEOUT'
+            | 'PROVIDER_AUTH'
+            | 'PROVIDER_QUOTA'
+            | 'PROVIDER_RATE_LIMIT'
+            | 'PROVIDER_REJECTED'
+            | 'PROVIDER_UNAVAILABLE'
+            | 'INVALID_REPLY'
+            | 'INTERNAL';
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  decide_shared_draft_api_v1_trips__trip_id__chat_drafts__draft_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+        draft_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AiChatDraftDecisionRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatSharedDraftResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Draft decision conflicts or the trip proposal limit is reached. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid decision or draft proposals. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  list_chats_api_v1_trips__trip_id__chats_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatSessionResponse'][];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_chat_api_v1_trips__trip_id__chats_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trip_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AiChatCreateRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatSessionResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_chat_context_api_v1_chats__chat_id__context_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        chat_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatContextResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_messages_api_v1_chats__chat_id__messages_get: {
+    parameters: {
+      query?: {
+        before_id?: number | null;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        chat_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatMessagePage'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  send_message_api_v1_chats__chat_id__messages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        chat_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AiChatSendMessageRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatSendMessageResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Another AI reply is still being generated. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description The AI provider failed; see X-AI-Error-Code. */
+      502: {
+        headers: {
+          /** @description Stable failure code. */
+          'X-AI-Error-Code'?:
+            | 'TIMEOUT'
+            | 'PROVIDER_AUTH'
+            | 'PROVIDER_QUOTA'
+            | 'PROVIDER_RATE_LIMIT'
+            | 'PROVIDER_REJECTED'
+            | 'PROVIDER_UNAVAILABLE'
+            | 'INVALID_REPLY'
+            | 'INTERNAL';
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No AI provider is configured. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The AI provider timed out. */
+      504: {
+        headers: {
+          /** @description Stable failure code. */
+          'X-AI-Error-Code'?:
+            | 'TIMEOUT'
+            | 'PROVIDER_AUTH'
+            | 'PROVIDER_QUOTA'
+            | 'PROVIDER_RATE_LIMIT'
+            | 'PROVIDER_REJECTED'
+            | 'PROVIDER_UNAVAILABLE'
+            | 'INVALID_REPLY'
+            | 'INTERNAL';
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  decide_draft_api_v1_chats__chat_id__drafts__draft_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        chat_id: number;
+        draft_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AiChatDraftDecisionRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AiChatDraftResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Draft decision conflicts or the trip proposal limit is reached. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid decision or draft proposals. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  delete_chat_api_v1_chats__chat_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        chat_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip membership or chat ownership required. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trip, chat, or draft not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_notifications_api_v1_notifications_get: {
+    parameters: {
+      query?: {
+        unread_only?: boolean;
+        before_id?: number | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationPage'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  unread_count_api_v1_notifications_unread_count_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnreadCountResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  get_preferences_api_v1_notifications_preferences_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationPreferences'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  update_preferences_api_v1_notifications_preferences_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NotificationPreferences'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationPreferences'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description CSRF validation failed. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  mark_all_read_api_v1_notifications_read_all_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkAllReadRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MarkAllReadResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description CSRF validation failed. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  mark_read_api_v1_notifications__notification_id__read_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notification_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description CSRF validation failed. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Notification absent or not in your in-app inbox. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  send_test_email_api_v1_notifications_test_email_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TestEmailResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description CSRF validation failed. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Test email event is disabled. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Email submission failed; delivery may be uncertain after a timeout. */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Email sending is disabled. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  list_attractions_api_v1_attractions_get: {
+    parameters: {
+      query?: {
+        min_lat?: number | null;
+        max_lat?: number | null;
+        min_lng?: number | null;
+        max_lng?: number | null;
+        category?: string | null;
+        city?: string | null;
+        q?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AttractionSummaryResponse'][];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Incomplete or invalid map bounds. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  get_attraction_api_v1_attractions__attraction_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attraction_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AttractionResponse'];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Attraction not found or no longer available. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  suggest_destinations_api_v1_destinations_suggestions_get: {
+    parameters: {
+      query: {
+        q: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DestinationSuggestionResponse'][];
+        };
+      };
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
 }

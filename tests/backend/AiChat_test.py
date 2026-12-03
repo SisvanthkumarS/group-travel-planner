@@ -460,8 +460,12 @@ def test_chat_context_returns_itinerary_used_by_send_message(
     assert reply.status_code == 201, reply.text
     context.pop("current_time")
     model_context = provider.generate.call_args.kwargs["trip_context"]
+    # The AI also gets curated places; the context endpoint does not show them.
+    assert model_context["saved_places"] == []
     assert {
-        key: value for key, value in model_context.items() if key != "current_time"
+        key: value
+        for key, value in model_context.items()
+        if key not in ("current_time", "saved_places")
     } == context
 
 

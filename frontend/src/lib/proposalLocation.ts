@@ -1,4 +1,4 @@
-import type { Attraction, CreateProposalRequest } from '../api/types';
+import type { Attraction, CreateProposalRequest, Proposal } from '../api/types';
 import { fromDateTimeLocal } from './format';
 import type { LatLng } from './map';
 
@@ -44,6 +44,30 @@ export const pickedFrom = (a: Attraction): PickedAttraction => ({
   currency: a.currency,
   durationMinutes: a.suggested_duration_minutes,
 });
+
+/**
+ * The place of a saved proposal, for editing it. Its name is the proposal's
+ * location; price and visit length are unknown here, so no hints are shown.
+ */
+export function placeOfProposal(
+  p: Pick<Proposal, 'attraction_id' | 'location' | 'latitude' | 'longitude'>,
+): Place {
+  const pinned = p.latitude != null && p.longitude != null;
+  if (p.attraction_id != null && pinned)
+    return {
+      mode: 'attraction',
+      attraction: {
+        attractionId: p.attraction_id,
+        name: p.location,
+        point: { lat: p.latitude!, lng: p.longitude! },
+        currency: null,
+        durationMinutes: null,
+      },
+    };
+  if (pinned)
+    return { mode: 'pin', pin: { lat: p.latitude!, lng: p.longitude! } };
+  return { mode: 'text' };
+}
 
 /** Add minutes to a datetime-local value as wall-clock time on the trip's calendar. */
 export function addMinutesLocal(local: string, minutes: number): string {

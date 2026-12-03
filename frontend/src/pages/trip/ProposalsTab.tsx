@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useProposals } from '../../api/hooks';
-import type { Proposal } from '../../api/types';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useProposals, useRemoveMember } from '../../api/hooks';
+import type { Proposal, TripMember } from '../../api/types';
 import {
   Avatar,
   PlusIcon,
   QueryError,
   StatusChip,
 } from '../../components/bits';
+import { ConfirmDialog } from '../../components/Modal';
 import { activityWhen, weekday, shortDate } from '../../lib/format';
 import {
   activeProposals,
@@ -127,7 +128,27 @@ function History({ proposals }: { proposals: Proposal[] }) {
 }
 
 function Sidebar() {
-  const { members, viewer } = useTripContext();
+  const { trip, members, viewer } = useTripContext();
+  const navigate = useNavigate();
+  const remove = useRemoveMember(trip.trip_id);
+  // The member being removed, or the viewer when leaving.
+  const [confirming, setConfirming] = useState<TripMember | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const leaving = confirming?.user_id === viewer.userId;
+  const me = members.find((m) => m.user_id === viewer.userId);
+
+  async function confirm() {
+    if (!confirming) return;
+    setError(null);
+    try {
+      await remove.mutateAsync({ userId: confirming.user_id, leaving });
+      setConfirming(null);
+      if (leaving) navigate('/trips', { replace: true });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update the trip.');
+    }
+  }
+
   return (
     <aside className="trip-aside">
       <section className="card">
@@ -145,13 +166,62 @@ function Sidebar() {
                   <span className="muted"> (you)</span>
                 )}
               </span>
-              {m.role === 'ORGANIZER' && (
+              {m.role === 'ORGANIZER' ? (
                 <span className="small strong accent">Organizer</span>
+              ) : (
+                viewer.isOrganizer && (
+                  <button
+                    type="button"
+                    className="link-btn link-btn--danger small"
+                    onClick={() => {
+                      setError(null);
+                      setConfirming(m);
+                    }}
+                    aria-label={`Remove ${m.user_name} from the trip`}
+                  >
+                    Remove
+                  </button>
+                )
               )}
             </li>
           ))}
         </ul>
+        {!viewer.isOrganizer && me && (
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm member-list__leave"
+            onClick={() => {
+              setError(null);
+              setConfirming(me);
+            }}
+          >
+            Leave trip
+          </button>
+        )}
       </section>
+      {confirming && (
+        <ConfirmDialog
+          title={
+            leaving ? 'Leave this trip?' : `Remove ${confirming.user_name}?`
+          }
+          confirmLabel={leaving ? 'Leave trip' : 'Remove'}
+          danger
+          busy={remove.isPending}
+          error={error}
+          onConfirm={confirm}
+          onCancel={() => setConfirming(null)}
+        >
+          <p>
+            {leaving
+              ? `You will lose access to ${trip.name}. `
+              : `${confirming.user_name} will lose access to ${trip.name}. `}
+            {leaving ? 'Your' : 'Their'} proposals that are not up for a vote
+            yet are withdrawn, and {leaving ? 'your' : 'their'} votes on open
+            polls stop counting. The organizer can invite{' '}
+            {leaving ? 'you' : 'them'} again later.
+          </p>
+        </ConfirmDialog>
+      )}
       <section className="card">
         <h2 className="card__title">How decisions work</h2>
         <ul className="rules">

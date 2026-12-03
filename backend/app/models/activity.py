@@ -36,6 +36,8 @@ class Proposal(Base):
     attraction_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("attractions.attraction_id", ondelete="SET NULL")
     )
+    # Short introduction of the place, for map pop-ups; null for typed-in places.
+    place_summary: Mapped[str | None] = mapped_column(Text)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(Text, server_default="PENDING")
@@ -51,6 +53,10 @@ class Proposal(Base):
             name="ck_proposals_coordinates",
         ),
         CheckConstraint("length(trim(description)) > 0", name="ck_proposals_description"),
+        CheckConstraint(
+            "place_summary IS NULL OR length(trim(place_summary)) BETWEEN 1 AND 1000",
+            name="ck_proposals_place_summary",
+        ),
         CheckConstraint("estimated_cost >= 0", name="ck_proposals_cost"),
         CheckConstraint("ends_at > starts_at", name="ck_proposals_times"),
         CheckConstraint(
