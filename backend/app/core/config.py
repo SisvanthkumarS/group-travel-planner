@@ -40,6 +40,18 @@ class Settings(BaseSettings):
     openai_api_mode: OpenAiApiMode = "responses"
     openai_model: str = DEFAULT_OPENAI_MODEL
     openai_timeout_seconds: float = Field(default=30, gt=0)
+    # Destination lookup with OpenStreetMap Nominatim. Off unless enabled, so tests
+    # and scripts never call the public service by accident.
+    geocoding_enabled: bool = False
+    nominatim_url: HttpUrl = HttpUrl("https://nominatim.openstreetmap.org")
+    geocoding_user_agent: str = Field(
+        default="GroupTravelPlanner/0.1 (+https://github.com/SisvanthkumarS/group-travel-planner)",
+        min_length=1,
+    )
+    geocoding_timeout_seconds: float = Field(default=5, gt=0, le=30)
+    # Destination suggestions while typing (Photon); also needs geocoding_enabled.
+    photon_url: HttpUrl = HttpUrl("https://photon.komoot.io")
+    suggestion_timeout_seconds: float = Field(default=3, gt=0, le=10)
     email_enabled: bool = False
     email_test_enabled: bool = False
     email_timeout_seconds: float = Field(default=10, gt=0, le=60)

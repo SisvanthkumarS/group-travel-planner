@@ -15,6 +15,7 @@ import {
 } from '../../api/hooks';
 import type { ChatDraft, ChatMessage, DraftDecision } from '../../api/types';
 import { Avatar, QueryError } from '../../components/bits';
+import { Markdown } from '../../components/Markdown';
 import {
   activityWhen,
   clock,
@@ -109,9 +110,19 @@ function DraftCard({
             </span>
             <span className="draft__meta">
               {p.location} · {money(p.estimated_cost)}
+              {p.latitude != null && p.longitude != null && (
+                <span className="draft__pin">
+                  <PinIcon /> On the map
+                </span>
+              )}
             </span>
             {p.description && (
               <span className="draft__desc">{p.description}</span>
+            )}
+            {p.place_summary && (
+              <span className="draft__about">
+                <strong>About the place.</strong> {p.place_summary}
+              </span>
             )}
           </li>
         ))}
@@ -232,6 +243,11 @@ function Bubble({
           <span className="msg__text msg__text--failed">
             This answer was cancelled.
           </span>
+        ) : ai ? (
+          <Markdown
+            className="msg__text msg__text--md"
+            text={message.content}
+          />
         ) : (
           <span className="msg__text">{message.content}</span>
         )}
@@ -532,5 +548,24 @@ function ChatRow({
       )}
       <Bubble {...props} />
     </>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
   );
 }

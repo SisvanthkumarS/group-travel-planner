@@ -1,120 +1,173 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
-import { useCreateProposal } from '../../api/hooks';
+import { useCreateProposal, useUpdateProposal } from '../../api/hooks';
+import type { Attraction, Proposal } from '../../api/types';
 import { Field } from '../../components/Field';
 import { Modal } from '../../components/Modal';
+import { toDateTimeLocal, tripDates, zoneLabel } from '../../lib/format';
 import {
-  fromDateTimeLocal,
-  instantOf,
-  parseDateOnly,
-  shortDate,
-  tripDates,
-  zoneLabel,
-} from '../../lib/format';
+  validateProposal,
+  type ProposalErrors as Errors,
+  type ProposalFields,
+} from '../../lib/proposalForm';
+import {
+  buildProposalBody,
+  foreignCurrency,
+  placeOfProposal,
+  pickedFrom,
+  placeAfterRename,
+  placeError,
+  prefillFromAttraction,
+  suggestedEnd,
+  type Place,
+  type Touched,
+} from '../../lib/proposalLocation';
 import { useTripContext } from './context';
+import { AttractionPickerModal } from './places/AttractionPicker';
+import { PinPickerModal } from './places/PinPicker';
 
-export type ProposalFields = {
-  title: string;
-  location: string;
-  starts_at: string; // datetime-local value
-  ends_at: string;
-  estimated_cost: string;
-  description: string;
+const EMPTY: ProposalFields = {
+  title: '',
+  location: '',
+  starts_at: '',
+  ends_at: '',
+  estimated_cost: '0',
+  description: '',
 };
-type Errors = Partial<Record<keyof ProposalFields, string>>;
 
 /**
- * Mirrors the backend rules so most mistakes are caught before sending (US-07).
- * Times are entered on the trip's clock, so the date part of the input is
- * already the trip-local day.
+ * US-07 with a place (F3): pick an attraction on the map, type a name and drop
+ * a pin, or just type a name. `initialAttraction` comes from "Start a proposal".
+ * With `editing`, the same form changes the author's own pending proposal.
  */
-export function validateProposal(
-  f: ProposalFields,
-  trip: { start_date: string; end_date: string; timezone: string },
-  now: number = Date.now(),
-): Errors {
-  const errors: Errors = {};
-  if (!f.title.trim()) errors.title = 'Give the activity a name.';
-  if (!f.location.trim()) errors.location = 'Where is it?';
-  if (!f.description.trim())
-    errors.description = 'Add a sentence on why the group should go.';
-
-  const cost = Number(f.estimated_cost);
-  if (f.estimated_cost.trim() === '' || !Number.isFinite(cost))
-    errors.estimated_cost = 'Enter a cost, or 0 if free.';
-  else if (cost < 0) errors.estimated_cost = "Cost can't be negative.";
-
-  const range = `Must fall within the trip dates, ${shortDate(parseDateOnly(trip.start_date))} to ${shortDate(parseDateOnly(trip.end_date))}.`;
-  const inTrip = (v: string) => {
-    const day = v.slice(0, 10);
-    return day >= trip.start_date && day <= trip.end_date;
-  };
-  const at = (v: string) => instantOf(v, trip.timezone);
-
-  if (!f.starts_at) errors.starts_at = 'Pick a start time.';
-  else if (at(f.starts_at) <= now) errors.starts_at = 'Must be in the future.';
-  else if (!inTrip(f.starts_at)) errors.starts_at = range;
-
-  if (!f.ends_at) errors.ends_at = 'Pick an end time.';
-  else if (f.starts_at && at(f.ends_at) <= at(f.starts_at))
-    errors.ends_at = 'Must be after the start.';
-  else if (!inTrip(f.ends_at)) errors.ends_at = range;
-
-  return errors;
-}
-
-export function NewProposalModal({ onClose }: { onClose: () => void }) {
+export function NewProposalModal({
+  onClose,
+  initialAttraction,
+  editing,
+}: {
+  onClose: () => void;
+  initialAttraction?: Attraction;
+  editing?: Proposal;
+}) {
   const { trip } = useTripContext();
   const create = useCreateProposal(trip.trip_id);
-  const [fields, setFields] = useState<ProposalFields>({
-    title: '',
-    location: '',
-    starts_at: '',
-    ends_at: '',
-    estimated_cost: '0',
-    description: '',
-  });
+  const update = useUpdateProposal(trip.trip_id);
+  const saving = editing ? update.isPending : create.isPending;
+  const [fields, setFields] = useState<ProposalFields>(() =>
+    editing
+      ? {
+          title: editing.title,
+          location: editing.location,
+          starts_at: toDateTimeLocal(
+            new Date(editing.starts_at),
+            trip.timezone,
+          ),
+          ends_at: toDateTimeLocal(new Date(editing.ends_at), trip.timezone),
+          estimated_cost: String(Number(editing.estimated_cost)),
+          description: editing.description,
+        }
+      : initialAttraction
+        ? prefillFromAttraction(EMPTY, {}, initialAttraction)
+        : EMPTY,
+  );
+  const [place, setPlace] = useState<Place>(() =>
+    editing
+      ? placeOfProposal(editing)
+      : initialAttraction
+        ? { mode: 'attraction', attraction: pickedFrom(initialAttraction) }
+        : { mode: 'text' },
+  );
+  // When editing, what the author wrote is kept if they pick another place.
+  const [touched, setTouched] = useState<Touched>(() =>
+    editing
+      ? { title: true, description: true, estimated_cost: true, ends_at: true }
+      : {},
+  );
+  const [picking, setPicking] = useState<'attraction' | 'pin' | null>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [placeProblem, setPlaceProblem] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const set =
-    (key: keyof ProposalFields) => (e: { target: { value: string } }) =>
-      setFields((f) => ({ ...f, [key]: e.target.value }));
+    (key: keyof ProposalFields) => (e: { target: { value: string } }) => {
+      const value = e.target.value;
+      if (key === 'location') {
+        setPlace((p) => placeAfterRename(p, value));
+        setPlaceProblem(null);
+      }
+      if (
+        key === 'title' ||
+        key === 'description' ||
+        key === 'estimated_cost' ||
+        key === 'ends_at'
+      )
+        setTouched((t) => ({ ...t, [key]: true }));
+      setFields((f) => {
+        const next = { ...f, [key]: value };
+        if (key === 'starts_at') {
+          const end = suggestedEnd(value, place, touched);
+          if (end) next.ends_at = end;
+        }
+        return next;
+      });
+      setErrors((errs) => ({ ...errs, [key]: undefined }));
+    };
+
+  function pickAttraction(a: Attraction) {
+    const nextPlace: Place = { mode: 'attraction', attraction: pickedFrom(a) };
+    setPlace(nextPlace);
+    setFields((f) => {
+      const next = prefillFromAttraction(f, touched, a);
+      const end = suggestedEnd(next.starts_at, nextPlace, touched);
+      return end ? { ...next, ends_at: end } : next;
+    });
+    setErrors((errs) => ({ ...errs, location: undefined }));
+    setPlaceProblem(null);
+    setPicking(null);
+  }
+
+  function clearPlace(keepName: boolean) {
+    setPlace({ mode: 'text' });
+    if (!keepName) setFields((f) => ({ ...f, location: '' }));
+    setPlaceProblem(null);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const found = validateProposal(fields, trip);
     setErrors(found);
     setFormError(null);
+    setPlaceProblem(null);
     if (Object.keys(found).length) return;
     try {
-      await create.mutateAsync({
-        title: fields.title.trim(),
-        location: fields.location.trim(),
-        description: fields.description.trim(),
-        estimated_cost: Number(fields.estimated_cost),
-        starts_at: fromDateTimeLocal(fields.starts_at, trip.timezone),
-        ends_at: fromDateTimeLocal(fields.ends_at, trip.timezone),
-      });
+      const body = buildProposalBody(place, fields, trip.timezone);
+      if (editing)
+        await update.mutateAsync({ proposalId: editing.proposal_id, body });
+      else await create.mutateAsync(body);
       onClose();
     } catch (e) {
-      if (
-        e instanceof ApiError &&
-        e.status === 422 &&
-        Object.keys(e.fieldErrors).length
-      ) {
-        setErrors(e.fieldErrors as Errors);
-      } else {
+      const fieldErrors =
+        e instanceof ApiError && e.status === 422 ? e.fieldErrors : {};
+      const aboutPlace = placeError(fieldErrors);
+      if (aboutPlace) setPlaceProblem(aboutPlace);
+      const known = Object.keys(fieldErrors).filter((k) => k in EMPTY);
+      if (known.length) setErrors(fieldErrors as Errors);
+      if (!aboutPlace && !known.length)
         setFormError(
-          e instanceof Error ? e.message : 'Could not submit the proposal.',
+          e instanceof ApiError && e.status === 409
+            ? 'Voting has already been opened for this proposal, or it was withdrawn, so it can no longer be edited.'
+            : e instanceof Error
+              ? e.message
+              : 'Could not submit the proposal.',
         );
-      }
     }
   }
 
+  const currency = foreignCurrency(place);
+
   return (
     <Modal
-      title="New proposal"
+      title={editing ? 'Edit proposal' : 'New proposal'}
       size="lg"
       subtitle={
         <>
@@ -138,12 +191,95 @@ export function NewProposalModal({ onClose }: { onClose: () => void }) {
           onChange={set('title')}
           error={errors.title}
         />
-        <Field
-          label="Location"
-          value={fields.location}
-          onChange={set('location')}
-          error={errors.location}
-        />
+        <div className="field">
+          <label htmlFor="proposal-location" className="field__label">
+            Location
+          </label>
+          <input
+            id="proposal-location"
+            className="field__input"
+            value={fields.location}
+            onChange={set('location')}
+            aria-invalid={errors.location || placeProblem ? true : undefined}
+            aria-describedby="proposal-location-message"
+          />
+          <span
+            id="proposal-location-message"
+            className={
+              errors.location || placeProblem ? 'field__error' : 'field__hint'
+            }
+          >
+            {errors.location ??
+              placeProblem ??
+              (place.mode === 'attraction'
+                ? 'Chosen from the map. Editing the name keeps the spot as a pin.'
+                : place.mode === 'pin'
+                  ? 'Pinned on the map.'
+                  : 'Type a place, or choose one on the map.')}
+          </span>
+          <div className="place-chooser">
+            {place.mode === 'attraction' ? (
+              <>
+                <span className="place-tag">
+                  <MapPinIcon />
+                  {place.attraction.name}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => setPicking('attraction')}
+                >
+                  Change
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => clearPlace(false)}
+                >
+                  Remove
+                </button>
+              </>
+            ) : place.mode === 'pin' ? (
+              <>
+                <span className="place-tag">
+                  <MapPinIcon />
+                  Pinned
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => setPicking('pin')}
+                >
+                  Move pin
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => clearPlace(true)}
+                >
+                  Remove pin
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => setPicking('attraction')}
+                >
+                  Choose on map
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => setPicking('pin')}
+                >
+                  Pin on map
+                </button>
+              </>
+            )}
+          </div>
+        </div>
         <div className="grid-2">
           <Field
             label="Starts"
@@ -198,6 +334,12 @@ export function NewProposalModal({ onClose }: { onClose: () => void }) {
               {errors.estimated_cost}
             </span>
           )}
+          {!errors.estimated_cost && currency && (
+            <span className="field__hint">
+              This place lists its price in {currency}. Enter the cost in
+              dollars.
+            </span>
+          )}
         </div>
         <div className="field">
           <label htmlFor="proposal-desc" className="field__label">
@@ -221,8 +363,17 @@ export function NewProposalModal({ onClose }: { onClose: () => void }) {
           )}
         </div>
         <div className="notice">
-          It starts as <strong>Pending</strong>. The organizer opens a poll, and
-          if the group votes yes it goes on the itinerary.
+          {editing ? (
+            <>
+              You can edit it until the organizer opens a poll. Everyone sees
+              the new details right away.
+            </>
+          ) : (
+            <>
+              It starts as <strong>Pending</strong>. The organizer opens a poll,
+              and if the group votes yes it goes on the itinerary.
+            </>
+          )}
         </div>
         <div className="actions">
           <button
@@ -232,15 +383,54 @@ export function NewProposalModal({ onClose }: { onClose: () => void }) {
           >
             Cancel
           </button>
-          <button
-            type="submit"
-            className="btn btn--primary"
-            disabled={create.isPending}
-          >
-            {create.isPending ? 'Submitting…' : 'Submit proposal'}
+          <button type="submit" className="btn btn--primary" disabled={saving}>
+            {editing
+              ? saving
+                ? 'Saving…'
+                : 'Save changes'
+              : saving
+                ? 'Submitting…'
+                : 'Submit proposal'}
           </button>
         </div>
       </form>
+      {picking === 'attraction' && (
+        <AttractionPickerModal
+          onPick={pickAttraction}
+          onClose={() => setPicking(null)}
+        />
+      )}
+      {picking === 'pin' && (
+        <PinPickerModal
+          placeName={fields.location.trim()}
+          initial={place.mode === 'pin' ? place.pin : null}
+          onSave={(pin) => {
+            setPlace({ mode: 'pin', pin });
+            setPlaceProblem(null);
+            setPicking(null);
+          }}
+          onClose={() => setPicking(null)}
+        />
+      )}
     </Modal>
+  );
+}
+
+function MapPinIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
   );
 }

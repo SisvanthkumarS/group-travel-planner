@@ -5,6 +5,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    Double,
     ForeignKey,
     ForeignKeyConstraint,
     Identity,
@@ -30,6 +31,13 @@ class Proposal(Base):
     description: Mapped[str] = mapped_column(Text)
     estimated_cost: Mapped[Decimal] = mapped_column(Numeric)
     location: Mapped[str] = mapped_column(Text)
+    latitude: Mapped[float | None] = mapped_column(Double)
+    longitude: Mapped[float | None] = mapped_column(Double)
+    attraction_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("attractions.attraction_id", ondelete="SET NULL")
+    )
+    # Short introduction of the place, for map pop-ups; null for typed-in places.
+    place_summary: Mapped[str | None] = mapped_column(Text)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(Text, server_default="PENDING")
@@ -38,7 +46,17 @@ class Proposal(Base):
     __table_args__ = (
         CheckConstraint("length(trim(title)) > 0", name="ck_proposals_title"),
         CheckConstraint("length(trim(location)) > 0", name="ck_proposals_location"),
+        CheckConstraint(
+            "(latitude IS NULL AND longitude IS NULL) OR "
+            "(latitude IS NOT NULL AND longitude IS NOT NULL "
+            "AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)",
+            name="ck_proposals_coordinates",
+        ),
         CheckConstraint("length(trim(description)) > 0", name="ck_proposals_description"),
+        CheckConstraint(
+            "place_summary IS NULL OR length(trim(place_summary)) BETWEEN 1 AND 1000",
+            name="ck_proposals_place_summary",
+        ),
         CheckConstraint("estimated_cost >= 0", name="ck_proposals_cost"),
         CheckConstraint("ends_at > starts_at", name="ck_proposals_times"),
         CheckConstraint(
@@ -47,6 +65,7 @@ class Proposal(Base):
             name="ck_proposals_status",
         ),
         Index("idx_proposals_trip", "trip_id"),
+        Index("idx_proposals_attraction", "attraction_id"),
     )
 
 

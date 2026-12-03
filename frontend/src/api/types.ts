@@ -22,14 +22,15 @@ export type RespondInvitationRequest = Schemas['RespondInvitationRequest'];
 export type ChatMessage = Schemas['AiChatSharedMessageResponse'];
 export type ChatMessagePage = Schemas['AiChatSharedMessagePage'];
 export type ChatDraft = Schemas['AiChatSharedDraftResponse'];
-export type ChatDraftProposal = Schemas['CreateProposalRequest-Output'];
+export type ChatDraftProposal = ChatDraft['proposals'][number];
 export type ChatReply = Schemas['AiChatSharedReply'];
 export type ChatContext = Schemas['AiChatContextResponse'];
 export type DraftDecision = Schemas['AiChatDraftDecisionRequest']['decision'];
 
 export type Proposal = Schemas['ProposalResponse'];
 export type ProposalStatus = Proposal['status'];
-export type CreateProposalRequest = Schemas['CreateProposalRequest-Input'];
+export type CreateProposalRequest = Schemas['CreateProposalRequest'];
+export type UpdateProposalRequest = Schemas['UpdateProposalRequest'];
 
 export type Poll = Schemas['PollResponse'];
 export type Vote = Schemas['VoteResponse'];
@@ -38,6 +39,13 @@ export type VoteRequest = Schemas['VoteRequest'];
 export type ResolvePollRequest = Schemas['ResolvePollRequest'];
 
 export type ItineraryItem = Schemas['ItineraryItemResponse'];
+
+/** Full attraction (GET /attractions/{id}); typical_cost is a decimal string. */
+export type Attraction = Schemas['AttractionResponse'];
+/** Map marker (GET /attractions): id, name, coordinates, category, city, summary. */
+export type AttractionSummary = Schemas['AttractionSummaryResponse'];
+/** Type-ahead suggestion for a trip destination (GET /destinations/suggestions). */
+export type DestinationSuggestion = Schemas['DestinationSuggestionResponse'];
 
 // Named AppNotification so it doesn't shadow the browser's Notification type.
 export type AppNotification = Schemas['NotificationResponse'];

@@ -835,3 +835,256 @@ JSON error shape above; treat them as general failures.
 Separate browser profiles are useful when testing two accounts: tabs in the same
 profile share the login cookie, so signing in as the invitee also changes the
 session used by other tabs for the same API host.
+
+## 10. Activity coordinates and itinerary map
+
+`POST /trips/{trip_id}/proposals` accepts optional `latitude` and `longitude` in
+decimal degrees. Send both as JSON numbers, omit both, or set both to `null`.
+Latitude must be within `[-90, 90]` and longitude within `[-180, 180]`.
+Without `attraction_id`, `location` remains required and supplies the venue
+label or address. See section 11 for proposals created from a curated attraction.
+
+`GET /trips/{trip_id}/proposals` and `GET /trips/{trip_id}/itinerary` return
+the saved pair or `null` for both fields. An approved itinerary item uses its
+proposal's coordinates. Existing proposals and proposals created from chat
+drafts have `null` coordinates. Both responses also include `attraction_id`,
+or `null` when the proposal was not created from an attraction.
+
+### Frontend implementation note
+
+1. In [NewProposalModal.tsx](../frontend/src/pages/trip/NewProposalModal.tsx),
+   add a place picker to the Location field, using the trip destination to
+   prioritize nearby results. Save the selected venue label as `location` and
+   include its coordinates when the traveler confirms the selection. Clear the
+   saved pair if they edit the location text afterward.
+2. In [ItineraryTab.tsx](../frontend/src/pages/trip/ItineraryTab.tsx), add a
+   **List / Map** toggle and reuse the existing trip-local day groups for a day
+   filter. Plot approved activities that have both coordinates, in start-time
+   order. Check for null values explicitly because zero is a valid coordinate.
+3. Keep activities with missing coordinates in the list and offer a map search
+   using the location text and trip destination. In
+   [ProposalCard.tsx](../frontend/src/pages/trip/ProposalCard.tsx), use the saved
+   coordinates for a **View on map** link so travelers can check the venue
+   before voting.
+
+## 11. Curated attractions
+
+The backend stores a curated list of popular attractions with coordinates and
+an introduction. Travelers see active attractions as map markers and can start
+a proposal from one. Both attraction routes are read-only and require the login
+cookie. There is no administrator role or attraction-editing API; the list is
+maintained through a data file (section 11.3).
+
+### 11.1 Map markers and details
+
+| Method | Path                           | Success                               |
+| ------ | ------------------------------ | ------------------------------------- |
+| GET    | `/attractions`                 | 200, array of markers ordered by name |
+| GET    | `/attractions/{attraction_id}` | 200, full attraction                  |
+
+`GET /attractions` query parameters, all optional:
+
+| Parameter                                  | Rules                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `min_lat`, `max_lat`, `min_lng`, `max_lng` | Visible map area. Send all four or none. If `min_lng` is greater than `max_lng`, the area crosses the antimeridian. |
+| `category`, `city`                         | Exact match, ignoring case                                                                                          |
+| `q`                                        | Substring of name, city or address, ignoring case                                                                   |
+| `limit`                                    | 1 to 200, default 100                                                                                               |
+
+Each marker contains `attraction_id`, `name`, `latitude`, `longitude`,
+`category`, `city` and `summary`. Show `summary` in the marker pop-up. The
+detail response adds `country`, `address`, `description`, `image_url`,
+`opening_hours`, `suggested_duration_minutes`, `typical_cost` (a decimal
+string) and `currency`. Deactivated attractions are not listed and return 404.
+
+### 11.2 Start a proposal
+
+`POST /trips/{trip_id}/proposals` supports three ways of choosing the place:
+
+| Case                      | Send                                                                                         | Server behavior                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Attraction from the map   | `attraction_id`, `starts_at`, `ends_at`; optionally `title`, `description`, `estimated_cost` | Copies the attraction's coordinates and name into the proposal |
+| Typed place with a pin    | `title`, `description`, `estimated_cost`, `location`, `latitude`, `longitude`, times         | Saves the pinned coordinates; `attraction_id` is `null`        |
+| Typed place without a pin | `title`, `description`, `estimated_cost`, `location`, times                                  | Coordinates and `attraction_id` are `null`                     |
+
+With `attraction_id`:
+
+- Do not send `latitude` or `longitude`; the request returns 422 if you do.
+  Coordinates are hidden from travelers and copied by the server.
+- Omit `location` or send exactly the attraction name. A different value
+  returns 422 for `location`. If the traveler edits the place name, submit the
+  typed-place case instead, optionally with the attraction's coordinates as a pin.
+- Omitted `title`, `description` and `estimated_cost` default to the
+  attraction's `name`, `summary` and `typical_cost` (0 if it has none).
+- An unknown or deactivated attraction returns 422 for `attraction_id`.
+- The coordinates are a snapshot. Later attraction edits or deactivation do
+  not change existing proposals.
+
+Without `attraction_id`, a missing `title`, `description`, `estimated_cost` or
+`location` returns 422 with that field in `loc`. Time rules are unchanged.
+Use `suggested_duration_minutes` from the detail response to pre-fill `ends_at`.
+
+#### Request example: from an attraction
+
+```json
+{
+  "attraction_id": 3,
+  "starts_at": "2030-07-12T10:00:00-04:00",
+  "ends_at": "2030-07-12T12:00:00-04:00"
+}
+```
+
+### 11.3 Maintaining the attraction list
+
+Attractions are maintained in [tests/backend/data/attractions.json](../tests/backend/data/attractions.json)
+and loaded with the seed script. It can be run again safely:
+
+```sh
+uv run --project backend python tests/backend/scripts/seed_attractions.py
+# In the Docker development setup:
+docker exec group-travel-planner-backend-1 python tests/backend/scripts/seed_attractions.py
+```
+
+Each entry requires `name`, `latitude`, `longitude` and `summary`. Optional
+fields are `city`, `country`, `address`, `category`, `description`,
+`image_url`, `opening_hours`, `suggested_duration_minutes` (1 to 1440),
+`typical_cost`, `currency` (three-letter code, stored in upper case) and
+`is_active` (default `true`). Blank optional text is stored as `null`.
+
+Entries are matched to existing rows by name and city, ignoring case and
+surrounding spaces. A matched row is replaced with the file's values, so an
+omitted optional field becomes `null`. To hide an attraction from travelers,
+set `"is_active": false` and run the script again; do not delete its entry,
+because proposals may still reference it. Two entries with the same name and
+city make the whole import fail without changes.
+
+Approximate prices in the seed file should be checked before production use.
+
+## 12. Trip destination location
+
+Trip create, list, detail and update responses include `destination_location`:
+the destination's center (`latitude`, `longitude`) and the area to show on a map
+(`south`, `west`, `north`, `east`). The server looks it up from the destination
+text with OpenStreetMap Nominatim when a trip is created or its destination
+changes. It is `null` when the destination cannot be found, when the lookup fails,
+or when `GEOCODING_ENABLED` is false. Clients never send it.
+
+```json
+"destination_location": {
+  "latitude": 40.7127,
+  "longitude": -74.006,
+  "south": 40.4766,
+  "west": -74.2588,
+  "north": 40.9176,
+  "east": -73.7002
+}
+```
+
+`east` is smaller than `west` only when the area crosses the 180° meridian. To
+fill in existing trips, run
+`docker exec group-travel-planner-backend-1 python backend/scripts/geocode_trips.py`.
+Map tiles and geocoding data are © OpenStreetMap contributors.
+
+## 13. Destination suggestions and place search
+
+`GET /destinations/suggestions?q=New&limit=6` returns places to offer while a
+traveler types a trip destination. `q` needs at least 2 characters; `limit` is
+1–10 (default 6). Each row has a `label` to put in the destination field (for
+example `"New York, United States"` or `"Paris, Texas, United States"`), the
+place `name`, its `country` and a `source`:
+
+- `attractions`: a city that has saved attractions. These come first.
+- `map`: an OpenStreetMap city, region or country from
+  [Photon](https://photon.komoot.io), cities before regions and countries.
+
+Map suggestions need `GEOCODING_ENABLED=true` and use `PHOTON_URL`. Nominatim's
+policy does not allow search-as-you-type, which is why Photon is used here.
+Results are cached for a day. If Photon is off, slow or failing, only the saved
+cities are returned, so the endpoint never fails because of it. The frontend
+waits 250 ms after typing stops before it asks.
+
+`GET /attractions?q=` also ignores spaces and punctuation in names, so `911`
+finds "9/11 Memorial & Museum". Names that start with `q` are listed first, which
+suits type-ahead lists.
+
+## 14. Leaving a trip and removing members
+
+`DELETE /trips/{trip_id}/members/{user_id}` returns 204.
+
+- With your own `user_id`, you leave the trip. The Organizer cannot leave (409);
+  they delete the trip instead.
+- With another member's `user_id`, the Organizer removes them. Other members get
+  403, the Organizer can never be removed (409), and someone not in the trip
+  gives 404.
+
+When someone leaves or is removed:
+
+- Their PENDING proposals become WITHDRAWN, because nobody else may edit or
+  withdraw them. Their OPEN proposals stay up for a vote.
+- They are taken off the voter list of the trip's OPEN polls. Their votes there,
+  including that poll's vote history, are deleted and no longer count.
+- Closed polls, the itinerary and chat messages are kept. The frontend shows
+  their name as "a former member".
+- The removed member gets a `MEMBER_REMOVED` notification, whose `action_url` is
+  `/trips`. When someone leaves, the Organizer gets `MEMBER_LEFT`.
+- They can be invited again later.
+
+## 15. Editing a proposal
+
+`PUT /proposals/{proposal_id}` takes the same body and rules as creating a
+proposal and replaces every field. A field you leave out is cleared or defaulted
+as on creation; for example, leaving out the pin removes it. Only the author can
+edit (403), and only while the proposal is PENDING with no poll; otherwise the
+response is 409. Opening a poll or withdrawing the proposal ends editing.
+
+Time clashes are checked by the frontend, not the API. When the Organizer opens
+a poll, the proposal card lists itinerary activities and OPEN or TIED proposals
+whose times overlap it. An activity that ends exactly when another starts is not
+a clash. The Organizer can still open the poll.
+
+## 16. Exporting the itinerary to a calendar
+
+`GET /trips/{trip_id}/itinerary.ics` returns the active itinerary as an
+iCalendar file (`text/calendar`, RFC 5545) that Apple, Google and Outlook
+calendars can import. Any trip member can download it; it is sent as an
+attachment named after the trip, for example `summer-in-nyc-itinerary.ics`.
+
+- Each active activity becomes one event with its title, place, description,
+  estimated cost and, when known, its map position (`GEO`). Canceled activities
+  are left out. An empty itinerary still returns a valid calendar.
+- Times are written in UTC, so calendars show them correctly in every time zone.
+  The trip's time zone is included as a hint (`X-WR-TIMEZONE`).
+- Every activity always has the same event `UID`, so importing a newer file
+  updates existing events instead of adding copies. A file cannot delete events,
+  so activities canceled after an earlier import must be removed by hand.
+
+The frontend's "Add to calendar (.ics)" button on the Itinerary tab downloads
+this file. On a phone, opening the file offers to add the events to a calendar.
+
+## 17. AI drafts with map positions and place introductions
+
+Each activity in an AI draft (`draft.proposals[]`) has three more fields besides
+the proposal fields:
+
+- `latitude`, `longitude`: the venue's position, or both `null` when the AI is
+  unsure or the activity has no single place. Unusable values (out of range, only
+  one of the two, or 0/0) are turned into `null` rather than rejecting the draft.
+- `place_summary`: one or two sentences introducing the place itself, or `null`.
+  It is separate from `description`, which describes the group's plan.
+
+The AI receives `saved_places`, the curated attractions around the destination,
+and is asked to use their exact names and coordinates. When a drafted place's
+`location` or `title` matches an active attraction (ignoring case, spaces and
+punctuation), the server replaces the AI's name, coordinates and introduction
+with the attraction's. When the draft is accepted, the proposal is also linked
+through `attraction_id`.
+
+Proposals and itinerary items now return `place_summary`. It comes from the
+attraction for attraction-based proposals and from the AI draft for AI
+suggestions, and is `null` for places typed in by hand. Editing a proposal keeps
+it while the typed place name stays the same. The Map tab and "View on map" show
+it as the place's introduction.
+
+AI answers (`content`) may use simple Markdown: bold, lists, short headings and
+links. The frontend renders it with its own safe Markdown reader, which never
+inserts HTML.

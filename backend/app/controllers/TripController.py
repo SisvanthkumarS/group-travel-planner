@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Path, Request, Response, status
 from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_session
+from backend.app.core.Geocoder import Geocoder, get_geocoder
 from backend.app.schemas.trip import (
     CreateTripRequest,
     TripDetailResponse,
@@ -21,8 +22,11 @@ router = APIRouter(
 )
 
 
-def get_trip_service(session: Annotated[Session, Depends(get_session)]) -> TripService:
-    return TripService(session)
+def get_trip_service(
+    session: Annotated[Session, Depends(get_session)],
+    geocoder: Annotated[Geocoder | None, Depends(get_geocoder)],
+) -> TripService:
+    return TripService(session, geocoder)
 
 
 TripServiceDependency = Annotated[TripService, Depends(get_trip_service)]
@@ -91,4 +95,31 @@ def update_trip(
 def delete_trip(trip_id: TripId, request: Request, service: TripServiceDependency) -> Response:
     """Delete a trip as its Organizer; return an empty 204 response."""
     service.delete_trip(trip_id, request.state.current_user.user_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete(
+    "/{trip_id}/members/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        403: {"description": "Membership required, or Organizer required to remove others."},
+        404: {"description": "Trip or member not found."},
+        409: {"description": "The Organizer cannot leave or be removed."},
+    },
+)
+def remove_member(
+    trip_id: TripId,
+    user_id: Annotated[int, Path(gt=0, description="Member to remove; your own ID to leave.")],
+    request: Request,
+    service: TripServiceDependency,
+) -> Response:
+    """Leave the trip (your own `user_id`) or, as Organizer, remove another member.
+
+    The Organizer cannot leave; delete the trip instead. The person's PENDING
+    proposals are withdrawn, and they are taken off the voter list of the trip's
+    OPEN polls, so their votes there no longer count. Closed polls, the itinerary
+    and chat history stay. They can be invited again later. The removed member
+    (or, when someone leaves, the Organizer) is notified.
+    """
+    service.remove_member(trip_id, user_id, request.state.current_user.user_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

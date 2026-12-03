@@ -18,7 +18,8 @@ class NotificationInboxService:
     def response(notification):
         path = None
         if notification.trip_id is not None:
-            if notification.event_type == "INVITATION_RECEIVED":
+            # The recipient of MEMBER_REMOVED can no longer open the trip.
+            if notification.event_type in {"INVITATION_RECEIVED", "MEMBER_REMOVED"}:
                 path = "/trips"
             else:
                 path = f"/trips/{notification.trip_id}"

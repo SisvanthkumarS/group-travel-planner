@@ -64,6 +64,9 @@ services:
       OPENAI_API_MODE: ${OPENAI_API_MODE:-responses}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
       OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-30}
+      GEOCODING_ENABLED: ${GEOCODING_ENABLED:-true}
+      NOMINATIM_URL: ${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
+      PHOTON_URL: ${PHOTON_URL:-https://photon.komoot.io}
       EMAIL_ENABLED: ${EMAIL_ENABLED:-false}
       EMAIL_TEST_ENABLED: ${EMAIL_TEST_ENABLED:-false}
       EMAIL_TIMEOUT_SECONDS: ${EMAIL_TIMEOUT_SECONDS:-10}
@@ -80,7 +83,7 @@ services:
       SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-starttls}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      CORS_ORIGINS: '["https://localhost:3000"]'
+      CORS_ORIGINS: '["https://group-travel-planner.cloud"]'
     volumes:
       - ./certs:/opt/app/certs:ro
     ports:
@@ -110,7 +113,7 @@ services:
         '/app/certs/privkey.pem',
       ]
     environment:
-      VITE_API_URL: ${VITE_API_URL:-https://localhost:8000/api/v1}
+      VITE_API_URL: ${VITE_API_URL:-https://group-travel-planner.cloud/api/v1}
     volumes:
       - ./certs:/app/certs:ro
     ports:

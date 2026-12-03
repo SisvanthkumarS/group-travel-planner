@@ -1,43 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCancelActivity, useItinerary, useProposals } from '../../api/hooks';
+import { downloadItineraryCalendar } from '../../api/itinerary';
 import type { ItineraryItem, Proposal } from '../../api/types';
 import { QueryError } from '../../components/bits';
 import { ConfirmDialog } from '../../components/Modal';
 import {
   clock,
   countdown,
-  eachDay,
-  localDateKey,
   money,
   parseDateOnly,
   shortDate,
   weekday,
 } from '../../lib/format';
+import { groupByDay } from '../../lib/itineraryMap';
+import { calendarFilename } from '../../lib/trips';
 import { useNow, useTripContext } from './context';
-
-type Day = { key: string; items: ItineraryItem[]; voting: Proposal[] };
-
-/** Group items by the trip's calendar day across the whole trip, plus any stragglers. */
-export function groupByDay(
-  items: ItineraryItem[],
-  voting: Proposal[],
-  start: string,
-  end: string,
-  timeZone?: string,
-): Day[] {
-  const days = new Map<string, Day>();
-  for (const key of eachDay(start, end))
-    days.set(key, { key, items: [], voting: [] });
-  const dayFor = (iso: string) => {
-    const key = localDateKey(iso, timeZone);
-    if (!days.has(key)) days.set(key, { key, items: [], voting: [] });
-    return days.get(key)!;
-  };
-  for (const item of items) dayFor(item.starts_at).items.push(item);
-  for (const p of voting) dayFor(p.starts_at).voting.push(p);
-  return [...days.values()].sort((a, b) => a.key.localeCompare(b.key));
-}
 
 function provenance(proposal: Proposal | undefined): string | null {
   const poll = proposal?.poll;
@@ -56,6 +34,8 @@ export function ItineraryTab() {
   const now = useNow();
   const [cancelling, setCancelling] = useState<ItineraryItem | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   // A failed background refresh keeps the last itinerary on screen.
   if (itinerary.data === undefined)
@@ -81,6 +61,30 @@ export function ItineraryTab() {
     0,
   );
 
+  /** Save the itinerary as an .ics file; calendars open or import it from there. */
+  async function exportCalendar() {
+    setExporting(true);
+    setExportError(null);
+    try {
+      const file = await downloadItineraryCalendar(trip.trip_id);
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = calendarFilename(trip.name);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      // Give the browser a moment to start the download before freeing it.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setExportError(
+        e instanceof Error ? e.message : 'Could not export the itinerary.',
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+
   async function confirmCancel() {
     if (!cancelling) return;
     setCancelError(null);
@@ -100,12 +104,44 @@ export function ItineraryTab() {
         <p className="muted">
           Activities appear here once their poll is approved, in time order.
         </p>
+        <div className="itinerary__links">
+          <Link to={`/trips/${trip.trip_id}/map`} className="small">
+            See the route on the map
+          </Link>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={exportCalendar}
+            disabled={exporting || itinerary.data.length === 0}
+            title={
+              itinerary.data.length === 0
+                ? 'Nothing on the itinerary to export yet.'
+                : 'Download an .ics file for Apple, Google or Outlook Calendar.'
+            }
+          >
+            <CalendarIcon />
+            {exporting ? 'Preparing…' : 'Add to calendar (.ics)'}
+          </button>
+        </div>
         <span className="itinerary__total">
           Est. <strong className="mono">{money(total)}</strong> per traveler ·{' '}
           {itinerary.data.length}{' '}
           {itinerary.data.length === 1 ? 'activity' : 'activities'}
         </span>
       </div>
+
+      {exportError && (
+        <div className="form-error" role="alert">
+          {exportError}
+        </div>
+      )}
+      {itinerary.data.length > 0 && (
+        <p className="small muted itinerary__export-note">
+          The calendar file holds every activity on the itinerary. Exporting
+          again later updates the same events; activities canceled since then
+          must be removed from your calendar by hand.
+        </p>
+      )}
 
       <ol className="days">
         {days.map((day) => {
@@ -207,5 +243,24 @@ export function ItineraryTab() {
         </ConfirmDialog>
       )}
     </div>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18M12 14v4M10 16h4" />
+    </svg>
   );
 }

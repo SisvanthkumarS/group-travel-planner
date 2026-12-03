@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from backend.app.core.AiChatClient import AiChatClient, get_ai_chat_client
+from backend.app.core.AiChatErrors import AI_ERROR_HEADER
 from backend.app.core.database import get_session
 from backend.app.schemas.AiChat import (
     AiChatContextResponse,
@@ -20,6 +21,25 @@ from backend.app.schemas.AiChat import (
     AiChatSharedReply,
 )
 from backend.app.services.AiChatService import AiChatService
+
+AI_ERROR = {
+    AI_ERROR_HEADER: {
+        "description": "Stable failure code.",
+        "schema": {
+            "type": "string",
+            "enum": [
+                "TIMEOUT",
+                "PROVIDER_AUTH",
+                "PROVIDER_QUOTA",
+                "PROVIDER_RATE_LIMIT",
+                "PROVIDER_REJECTED",
+                "PROVIDER_UNAVAILABLE",
+                "INVALID_REPLY",
+                "INTERNAL",
+            ],
+        },
+    }
+}
 
 router = APIRouter(
     tags=["AI Chat"],
@@ -86,10 +106,10 @@ def post_shared_message(
     response_model=AiChatSharedReply,
     status_code=status.HTTP_201_CREATED,
     responses={
-        409: {"description": "Generation conflict or the trip proposal limit is reached."},
-        502: {"description": "The AI provider failed or returned an invalid reply."},
+        409: {"description": "Another AI reply is still being generated."},
+        502: {"description": "The AI provider failed; see X-AI-Error-Code.", "headers": AI_ERROR},
         503: {"description": "No AI provider is configured."},
-        504: {"description": "The AI provider timed out."},
+        504: {"description": "The AI provider timed out.", "headers": AI_ERROR},
     },
 )
 def ask_shared_chat(
@@ -173,10 +193,10 @@ def list_messages(
     response_model=AiChatSendMessageResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
-        409: {"description": "Generation conflict or the trip proposal limit is reached."},
-        502: {"description": "The AI provider failed or returned an invalid reply."},
+        409: {"description": "Another AI reply is still being generated."},
+        502: {"description": "The AI provider failed; see X-AI-Error-Code.", "headers": AI_ERROR},
         503: {"description": "No AI provider is configured."},
-        504: {"description": "The AI provider timed out."},
+        504: {"description": "The AI provider timed out.", "headers": AI_ERROR},
     },
 )
 def send_message(

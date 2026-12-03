@@ -1,8 +1,11 @@
+from datetime import UTC, datetime
+
 from fastapi import HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from backend.app.core.Geocoder import Geocoder, locate
 from backend.app.models import TripMember
 from backend.app.models.trip import Trip
 from backend.app.repositories.TripRepository import TripRepository
@@ -19,8 +22,9 @@ from backend.app.services.NotificationPublisher import NotificationPublisher
 class TripService:
     """Trip business rules and transaction boundaries."""
 
-    def __init__(self, session: Session):
+    def __init__(self, session: Session, geocoder: Geocoder | None = None):
         self.session = session
+        self.geocoder = geocoder
         self.repository = TripRepository(session)
         self.notifications = NotificationPublisher(session)
         # The JWT filter's user lookup already opens a transaction in this Session.
@@ -28,6 +32,8 @@ class TripService:
         # another session.begin() around an already-active transaction.
 
     def create_trip(self, request: CreateTripRequest, current_user_id: int) -> TripResponse:
+        # Look up the destination before writing, so no lock is held during the request.
+        place = locate(self.geocoder, request.destination)
         try:
             trip = Trip(
                 name=request.name,
@@ -37,6 +43,7 @@ class TripService:
                 timezone=request.timezone,
                 organizer_id=current_user_id,
             )
+            trip.set_destination_location(place)
             created_trip = self.repository.add(trip)
             trip_member = TripMember(
                 trip_id=created_trip.trip_id,
@@ -60,6 +67,8 @@ class TripService:
     def update_trip(
         self, trip_id: int, request: UpdateTripRequest, current_user_id: int
     ) -> TripResponse:
+        # Look up a new destination before taking the trip lock.
+        place = locate(self.geocoder, request.destination) if request.destination else None
         try:
             # Use the same trip-row lock as activity writes. Re-read after waiting
             # so concurrent partial date edits are validated against current data.
@@ -81,8 +90,14 @@ class TripService:
                 errors = [{**error, "loc": ("body", *error["loc"])} for error in exc.errors()]
                 raise RequestValidationError(errors, body=changes) from exc
 
+            destination_changed = (
+                "destination" in changes and changes["destination"] != trip.destination
+            )
             for field, value in changes.items():
                 setattr(trip, field, value)
+            if destination_changed:
+                # Clear the old area when the new destination cannot be found.
+                trip.set_destination_location(place)
             saved_trip = self.repository.save(trip)
             response = TripResponse.model_validate(saved_trip)
             self.session.commit()
@@ -126,6 +141,61 @@ class TripService:
             **TripResponse.model_validate(trip).model_dump(),
             members=members,
         )
+
+    def remove_member(self, trip_id: int, user_id: int, current_user_id: int) -> None:
+        """Leave a trip (your own user_id) or, as Organizer, remove another member."""
+        try:
+            trip = self.repository.find_by_id_for_update(trip_id)
+            if trip is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found.")
+            if self.repository.find_membership(trip_id, current_user_id) is None:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN, detail="Trip membership required."
+                )
+            leaving = user_id == current_user_id
+            if not leaving and trip.organizer_id != current_user_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Only the Organizer can remove other members.",
+                )
+            if user_id == trip.organizer_id:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="The Organizer cannot leave the trip. Delete the trip instead.",
+                )
+            target = self.repository.find_membership(trip_id, user_id)
+            if target is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, detail="Member not found in this trip."
+                )
+            name = self.repository.user_name(user_id)
+            self.repository.remove_member(trip_id, user_id)
+            # A person can rejoin and leave again, so each departure is its own event.
+            stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
+            if leaving:
+                self.notifications.publish(
+                    event_key=f"trip:{trip_id}:member:{user_id}:left:{stamp}",
+                    event_type="MEMBER_LEFT",
+                    recipients=[trip.organizer_id],
+                    actor_id=current_user_id,
+                    trip=trip,
+                    title="A traveler left",
+                    message=f"{name} left {trip.name}.",
+                )
+            else:
+                self.notifications.publish(
+                    event_key=f"trip:{trip_id}:member:{user_id}:removed:{stamp}",
+                    event_type="MEMBER_REMOVED",
+                    recipients=[user_id],
+                    actor_id=current_user_id,
+                    trip=trip,
+                    title="Removed from a trip",
+                    message=f"The organizer removed you from {trip.name}.",
+                )
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
 
     def delete_trip(self, trip_id: int, current_user_id: int) -> None:
         # Existing foreign-key cascades delete this trip's members and invitations.

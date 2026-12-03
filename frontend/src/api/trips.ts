@@ -20,3 +20,7 @@ export const updateTrip = (tripId: number, body: UpdateTripRequest) =>
 
 export const deleteTrip = (tripId: number) =>
   apiRequest<void>(`/trips/${tripId}`, { method: 'DELETE' });
+
+/** Leave the trip (your own id) or, as organizer, remove someone. */
+export const removeMember = (tripId: number, userId: number) =>
+  apiRequest<void>(`/trips/${tripId}/members/${userId}`, { method: 'DELETE' });

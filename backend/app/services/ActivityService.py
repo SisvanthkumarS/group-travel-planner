@@ -7,20 +7,25 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from backend.app.core.Calendar import UID_DOMAIN, CalendarEvent, build_calendar
 from backend.app.models import EligibleVoter, ItineraryItem, Poll, Proposal, Vote, VoteHistory
 from backend.app.models.trip import Trip
 from backend.app.repositories.ActivityRepository import ActivityRepository
 from backend.app.schemas.activity import (
     CreateProposalRequest,
     ItineraryItemResponse,
+    LocatedProposal,
     OpenPollRequest,
     PollResolution,
     PollResponse,
+    ProposalDetails,
     ProposalResponse,
     ResolvePollRequest,
+    UpdateProposalRequest,
     VoteRequest,
     VoteResponse,
 )
+from backend.app.services.AttractionService import AttractionService
 from backend.app.services.NotificationPublisher import NotificationPublisher
 
 
@@ -158,11 +163,48 @@ class ActivityService:
     @transaction
     def create_proposal(self, trip_id: int, body: CreateProposalRequest, user_id: int):
         trip = self._trip(trip_id, user_id)
-        proposal = self.add_pending_proposals(trip, [body], user_id)[0]
+        proposal = self.add_pending_proposals(trip, [self._locate(body)], user_id)[0]
         return ProposalResponse.model_validate(proposal)
 
+    def _locate(self, body: CreateProposalRequest) -> LocatedProposal:
+        values = body.model_dump(exclude={"attraction_id"})
+        if body.attraction_id is None:
+            for field in ("title", "description", "estimated_cost", "location"):
+                if values[field] is None:
+                    self._invalid(field, "Field required unless attraction_id is supplied.")
+            return LocatedProposal.model_validate(values)
+
+        attraction = AttractionService(self.session).active_for_proposal(body.attraction_id)
+        if attraction is None:
+            self._invalid("attraction_id", "Attraction not found or no longer available.")
+        if body.location is not None and body.location != attraction.name.strip():
+            self._invalid(
+                "location",
+                "location must match the selected attraction; "
+                "omit attraction_id to use a custom place.",
+            )
+        defaults = {
+            "title": attraction.name,
+            "description": attraction.summary,
+            "estimated_cost": attraction.typical_cost or 0,
+        }
+        for field, default in defaults.items():
+            if values[field] is None:
+                values[field] = default
+        return LocatedProposal.model_validate(
+            values
+            | {
+                "location": attraction.name,
+                # Snapshot: later attraction edits do not move existing proposals.
+                "latitude": attraction.latitude,
+                "longitude": attraction.longitude,
+                "attraction_id": attraction.attraction_id,
+                "place_summary": attraction.summary,
+            }
+        )
+
     def add_pending_proposals(
-        self, trip: Trip, bodies: Sequence[CreateProposalRequest], user_id: int
+        self, trip: Trip, bodies: Sequence[ProposalDetails], user_id: int
     ) -> list[Proposal]:
         """Validate and flush a batch. The caller must authorize and lock the trip."""
         now = datetime.now(UTC)
@@ -186,9 +228,7 @@ class ActivityService:
         if self.repository.proposal_count(trip_id) + count > 100:
             raise HTTPException(409, "Trip has reached its limit of 100 proposals.")
 
-    def validate_proposal_schedule(
-        self, trip: Trip, body: CreateProposalRequest, now: datetime
-    ) -> None:
+    def validate_proposal_schedule(self, trip: Trip, body: ProposalDetails, now: datetime) -> None:
         if body.starts_at <= now:
             self._invalid("starts_at", "starts_at must be later than the current time.")
         trip_timezone = ZoneInfo(trip.timezone)
@@ -203,7 +243,7 @@ class ActivityService:
             )
 
     def _pending_proposal(
-        self, trip: Trip, body: CreateProposalRequest, user_id: int, now: datetime
+        self, trip: Trip, body: ProposalDetails, user_id: int, now: datetime
     ) -> Proposal:
         self.validate_proposal_schedule(trip, body, now)
         return Proposal(
@@ -219,6 +259,29 @@ class ActivityService:
     def list_proposals(self, trip_id: int, user_id: int):
         self._trip(trip_id, user_id)
         return self._responses(self.repository.proposals(trip_id))
+
+    @transaction
+    def update_proposal(self, proposal_id: int, body: UpdateProposalRequest, user_id: int):
+        """Author only, while PENDING and before any poll: replace the proposal's details."""
+        proposal = self._proposal(proposal_id, user_id)
+        if proposal.author_id != user_id:
+            raise HTTPException(403, "Only the proposal author can edit it.")
+        if proposal.status != "PENDING" or self.repository.polls([proposal_id]):
+            raise HTTPException(
+                409, "Only a PENDING proposal can be edited, before a poll is opened."
+            )
+        located = self._locate(body)
+        if located.attraction_id is None and located.location == proposal.location:
+            # Same typed place: keep its introduction (e.g. from an AI draft).
+            located = located.model_copy(update={"place_summary": proposal.place_summary})
+        trip = self.repository.trip(proposal.trip_id)
+        self.validate_proposal_schedule(trip, located, datetime.now(UTC))
+        for field, value in located.model_dump(exclude={"starts_at", "ends_at"}).items():
+            setattr(proposal, field, value)
+        proposal.starts_at = located.starts_at.astimezone(UTC)
+        proposal.ends_at = located.ends_at.astimezone(UTC)
+        self.session.flush()
+        return self._responses([proposal])[0]
 
     @transaction
     def withdraw(self, proposal_id: int, user_id: int):
@@ -330,6 +393,10 @@ class ActivityService:
                 title=proposal.title,
                 description=proposal.description,
                 location=proposal.location,
+                latitude=proposal.latitude,
+                longitude=proposal.longitude,
+                attraction_id=proposal.attraction_id,
+                place_summary=proposal.place_summary,
                 estimated_cost=proposal.estimated_cost,
                 starts_at=proposal.starts_at,
                 ends_at=proposal.ends_at,
@@ -337,6 +404,30 @@ class ActivityService:
             )
             for item, proposal in self.repository.itinerary(trip_id)
         ]
+
+    @transaction
+    def itinerary_calendar(self, trip_id: int, user_id: int) -> tuple[str, str]:
+        """The active itinerary as an iCalendar file: (trip name, calendar text)."""
+        trip = self._trip(trip_id, user_id)
+        events = [
+            CalendarEvent(
+                # Stable per activity, so importing again updates instead of duplicating.
+                uid=f"itinerary-{item.item_id}@{UID_DOMAIN}",
+                starts_at=proposal.starts_at,
+                ends_at=proposal.ends_at,
+                title=proposal.title,
+                location=proposal.location,
+                description=proposal.description,
+                estimated_cost=proposal.estimated_cost,
+                latitude=proposal.latitude,
+                longitude=proposal.longitude,
+            )
+            for item, proposal in self.repository.itinerary(trip_id)
+        ]
+        calendar = build_calendar(
+            name=trip.name, timezone=trip.timezone, events=events, now=datetime.now(UTC)
+        )
+        return trip.name, calendar
 
     @transaction
     def cancel(self, trip_id: int, item_id: int, user_id: int):

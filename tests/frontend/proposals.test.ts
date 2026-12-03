@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { Poll, Proposal } from '../../frontend/src/api/types';
+import type {
+  ItineraryItem,
+  Poll,
+  Proposal,
+} from '../../frontend/src/api/types';
+import { placeOfProposal } from '../../frontend/src/lib/proposalLocation';
 import {
   activeProposals,
+  canEdit,
+  scheduleConflicts,
   canVote,
   canWithdraw,
   historyProposals,
@@ -10,9 +17,9 @@ import {
   proposalsRefetchInterval,
   resultLine,
 } from '../../frontend/src/lib/proposals';
-import { validateProposal } from '../../frontend/src/pages/trip/NewProposalModal';
+import { validateProposal } from '../../frontend/src/lib/proposalForm';
 import { validateTrip } from '../../frontend/src/pages/CreateTripModal';
-import { groupByDay } from '../../frontend/src/pages/trip/ItineraryTab';
+import { groupByDay } from '../../frontend/src/lib/itineraryMap';
 
 const NOW = new Date('2027-03-10T12:00:00Z').getTime();
 const ME = 1;
@@ -403,5 +410,103 @@ describe('itinerary days (US-15)', () => {
       '2027-03-16',
     ]);
     expect(days[2].items).toEqual([item]);
+  });
+});
+
+describe('editing a proposal', () => {
+  it('is for the author, while pending and before a poll', () => {
+    expect(canEdit(proposal({ author_id: ME }), ME)).toBe(true);
+    expect(canEdit(proposal({ author_id: 2 }), ME)).toBe(false);
+    expect(
+      canEdit(proposal({ author_id: ME, status: 'OPEN', poll: poll() }), ME),
+    ).toBe(false);
+    expect(canEdit(proposal({ author_id: ME, status: 'WITHDRAWN' }), ME)).toBe(
+      false,
+    );
+  });
+
+  it('restores how the place was chosen', () => {
+    const base = { location: 'Louvre', latitude: 48.86, longitude: 2.34 };
+    expect(placeOfProposal({ ...base, attraction_id: 7 })).toMatchObject({
+      mode: 'attraction',
+      attraction: {
+        attractionId: 7,
+        name: 'Louvre',
+        point: { lat: 48.86, lng: 2.34 },
+      },
+    });
+    expect(placeOfProposal({ ...base, attraction_id: null })).toEqual({
+      mode: 'pin',
+      pin: { lat: 48.86, lng: 2.34 },
+    });
+    expect(
+      placeOfProposal({
+        location: 'Park',
+        latitude: null,
+        longitude: null,
+        attraction_id: null,
+      }),
+    ).toEqual({ mode: 'text' });
+  });
+});
+
+describe('schedule conflicts when opening a poll', () => {
+  const item = (
+    id: number,
+    starts_at: string,
+    ends_at: string,
+  ): ItineraryItem => ({
+    item_id: id,
+    trip_id: 1,
+    proposal_id: 100 + id,
+    title: `Planned ${id}`,
+    description: '',
+    estimated_cost: '0',
+    location: 'x',
+    latitude: null,
+    longitude: null,
+    attraction_id: null,
+    starts_at,
+    ends_at,
+    status: 'ACTIVE',
+  });
+  // 18:00–20:00 on Mar 15.
+  const target = proposal();
+
+  it('lists overlapping itinerary activities and open or tied proposals, in time order', () => {
+    const conflicts = scheduleConflicts(
+      target,
+      [
+        item(1, '2027-03-15T19:00:00Z', '2027-03-15T21:00:00Z'),
+        item(2, '2027-03-15T20:00:00Z', '2027-03-15T22:00:00Z'), // starts as it ends
+        item(3, '2027-03-15T16:00:00Z', '2027-03-15T18:00:00Z'), // ends as it starts
+      ],
+      [
+        target,
+        proposal({
+          title: 'Vote',
+          status: 'OPEN',
+          starts_at: '2027-03-15T17:00:00Z',
+          ends_at: '2027-03-15T18:30:00Z',
+        }),
+        proposal({
+          title: 'Tie',
+          status: 'TIED',
+          starts_at: '2027-03-15T18:30:00Z',
+          ends_at: '2027-03-15T19:00:00Z',
+        }),
+        proposal({ title: 'Idea', status: 'PENDING' }),
+        proposal({ title: 'Gone', status: 'WITHDRAWN' }),
+      ],
+    );
+    expect(conflicts.map((c) => [c.title, c.kind])).toEqual([
+      ['Vote', 'voting'],
+      ['Tie', 'tied'],
+      ['Planned 1', 'itinerary'],
+    ]);
+  });
+
+  it('is empty when nothing overlaps', () => {
+    expect(scheduleConflicts(target, [], [target])).toEqual([]);
   });
 });

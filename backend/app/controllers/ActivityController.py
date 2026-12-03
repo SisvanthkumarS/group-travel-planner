@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Path, Request, Response
 from fastapi.security import APIKeyCookie
 from sqlalchemy.orm import Session
 
+from backend.app.core.Calendar import content_disposition
 from backend.app.core.config import get_settings
 from backend.app.core.database import get_session
 from backend.app.schemas.activity import (
@@ -13,6 +14,7 @@ from backend.app.schemas.activity import (
     PollResponse,
     ProposalResponse,
     ResolvePollRequest,
+    UpdateProposalRequest,
     VoteRequest,
     VoteResponse,
 )
@@ -60,6 +62,7 @@ def create_proposal(trip_id: Id, body: CreateProposalRequest, request: Request, 
     Activity times must be in the future and within the travel dates in the trip's timezone.
     Description and non-negative estimated cost are required. At most 100 proposals
     are allowed per trip, including withdrawn and canceled proposals.
+    Latitude and longitude may be supplied together for a confirmed venue.
     """
     return service.create_proposal(trip_id, body, request.state.current_user.user_id)
 
@@ -76,6 +79,27 @@ def list_proposals(trip_id: Id, request: Request, service: Service):
     decisions are retained after cancellation. Returns an empty array when none exist.
     """
     return service.list_proposals(trip_id, request.state.current_user.user_id)
+
+
+@router.put(
+    "/proposals/{proposal_id}",
+    tags=["Activity Proposals"],
+    response_model=ProposalResponse,
+    responses={
+        403: {"description": "Only the proposal author can edit it."},
+        409: {"description": "Proposal is no longer PENDING or a poll was opened."},
+    },
+)
+def update_proposal(
+    proposal_id: Id, body: UpdateProposalRequest, request: Request, service: Service
+):
+    """Author only: edit a PENDING proposal before the Organizer opens its poll.
+
+    Takes the same body and rules as creating a proposal and replaces every
+    field. Once a poll is open, or the proposal is withdrawn, it can no longer
+    be edited.
+    """
+    return service.update_proposal(proposal_id, body, request.state.current_user.user_id)
 
 
 @router.post(
@@ -154,6 +178,39 @@ def get_itinerary(trip_id: Id, request: Request, service: Service):
     Canceled activities are excluded. Returns an empty array when no active items exist.
     """
     return service.itinerary(trip_id, request.state.current_user.user_id)
+
+
+@router.get(
+    "/trips/{trip_id}/itinerary.ics",
+    tags=["Shared Itinerary"],
+    response_class=Response,
+    responses={
+        200: {
+            "description": "iCalendar file with one event per active itinerary activity.",
+            "content": {"text/calendar": {"schema": {"type": "string"}}},
+        },
+        403: {"description": "Trip membership required."},
+        404: {"description": "Trip not found."},
+    },
+)
+def export_itinerary(trip_id: Id, request: Request, service: Service) -> Response:
+    """Members only: download the itinerary as an `.ics` file for phone and computer calendars.
+
+    One event per active activity, with its title, place, description, estimated
+    cost and map position. Times are in UTC, so calendars show them correctly in
+    any time zone. Each activity keeps the same event UID, so importing the file
+    again updates events instead of duplicating them. Canceled activities are left
+    out; an empty itinerary gives a valid calendar without events.
+    """
+    name, calendar = service.itinerary_calendar(trip_id, request.state.current_user.user_id)
+    return Response(
+        content=calendar,
+        media_type="text/calendar; charset=utf-8",
+        headers={
+            "Content-Disposition": content_disposition(name),
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.delete(
