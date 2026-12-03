@@ -582,3 +582,56 @@ def test_invalid_timezone_patch_leaves_all_trip_details_unchanged(
     with Session(engine) as session:
         trip = session.get(Trip, original["trip_id"])
         assert trip.name == original["name"] and trip.timezone == original["timezone"]
+
+
+def test_destination_is_geocoded_on_create_and_on_destination_change(client, database):
+    from backend.app.core.Geocoder import GeocodedPlace, get_geocoder
+
+    nyc = GeocodedPlace(
+        latitude=40.7, longitude=-74.0, south=40.5, west=-74.3, north=40.9, east=-73.7
+    )
+    calls = []
+
+    class FakeGeocoder:
+        def geocode(self, query):
+            calls.append(query)
+            if query == "Nowhere":
+                return None
+            if query == "Broken":
+                raise RuntimeError("provider down")
+            return nyc
+
+    app.dependency_overrides[get_geocoder] = lambda: FakeGeocoder()
+    created = client.post("/api/v1/trips", json=BODY | {"destination": "New York City"})
+    assert created.status_code == 201, created.text
+    trip_id = created.json()["trip_id"]
+    location = {
+        "latitude": 40.7,
+        "longitude": -74.0,
+        "south": 40.5,
+        "west": -74.3,
+        "north": 40.9,
+        "east": -73.7,
+    }
+    assert created.json()["destination_location"] == location
+    assert (
+        client.get(f"/api/v1/trips/{trip_id}").json()["destination_location"]
+        == location
+    )
+    assert client.get("/api/v1/trips").json()[0]["destination_location"] == location
+
+    # Other edits and the same destination keep the stored location.
+    renamed = client.patch(
+        f"/api/v1/trips/{trip_id}",
+        json={"name": "Renamed", "destination": "New York City"},
+    )
+    assert renamed.json()["destination_location"] == location
+    assert calls == ["New York City", "New York City"]
+
+    # A destination that cannot be found, or a lookup failure, clears the old area.
+    for destination in ("Nowhere", "Broken"):
+        changed = client.patch(
+            f"/api/v1/trips/{trip_id}", json={"destination": destination}
+        )
+        assert changed.status_code == 200, changed.text
+        assert changed.json()["destination_location"] is None

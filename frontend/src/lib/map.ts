@@ -68,3 +68,26 @@ export function fitPlan(points: LatLng[]): FitPlan {
 /** Stable key for a set of points, so the map refits only when they change. */
 export const pointsKey = (points: LatLng[]) =>
   points.map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join(';');
+
+/** A destination's stored map area, as returned with every trip. */
+export type DestinationArea = {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+};
+
+/**
+ * Two corners that frame a destination's area. An area crossing the 180°
+ * meridian has east < west; shifting east by 360 keeps the box on one side.
+ */
+export function areaCorners(
+  area: DestinationArea | null | undefined,
+): LatLng[] {
+  if (!area) return [];
+  const east = area.east < area.west ? area.east + 360 : area.east;
+  return [
+    { lat: area.south, lng: area.west },
+    { lat: area.north, lng: east },
+  ];
+}

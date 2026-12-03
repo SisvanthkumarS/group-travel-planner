@@ -660,3 +660,166 @@ def test_itinerary_order_and_cross_trip_cancellation(scenario):
         assert len(itinerary(s)) == 2
     finally:
         assert s["client"].delete(f"/api/v1/trips/{other_trip}").status_code == 204
+
+
+def test_author_edits_pending_proposal_until_poll_or_withdrawal(scenario):
+    s = scenario
+    login(s, 1)
+    proposal = create(s)
+    path = f"/api/v1/proposals/{proposal['proposal_id']}"
+    later = datetime.now(UTC) + timedelta(days=3)
+    edited = s["payload"] | {
+        "title": "Evening museum",
+        "location": "Riverside",
+        "latitude": 40.7,
+        "longitude": -74.0,
+        "starts_at": later.isoformat(),
+        "ends_at": (later + timedelta(hours=2)).isoformat(),
+    }
+    response = s["client"].put(path, json=edited)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (body["title"], body["location"], body["status"]) == (
+        "Evening museum",
+        "Riverside",
+        "PENDING",
+    )
+    assert (body["latitude"], body["longitude"]) == (40.7, -74.0)
+    assert proposals(s)[0]["title"] == "Evening museum"
+
+    # A full replacement: leaving the pin out clears it.
+    cleared = s["client"].put(path, json=s["payload"])
+    assert cleared.status_code == 200
+    assert cleared.json()["latitude"] is None
+
+    # Same rules as creating one.
+    past = s["payload"] | {
+        "starts_at": (datetime.now(UTC) - timedelta(hours=2)).isoformat(),
+        "ends_at": (datetime.now(UTC) - timedelta(hours=1)).isoformat(),
+    }
+    assert s["client"].put(path, json=past).status_code == 422
+    assert s["client"].put(path, json=s["payload"] | {"title": " "}).status_code == 422
+
+    login(s, 0)
+    assert (
+        s["client"].put(path, json=edited).status_code == 403
+    )  # Not even the organizer.
+    open_poll(s, proposal["proposal_id"])
+    login(s, 1)
+    assert s["client"].put(path, json=edited).status_code == 409
+
+    other = create(s)
+    assert (
+        s["client"]
+        .post(f"/api/v1/proposals/{other['proposal_id']}/withdraw")
+        .status_code
+        == 200
+    )
+    assert (
+        s["client"]
+        .put(f"/api/v1/proposals/{other['proposal_id']}", json=edited)
+        .status_code
+        == 409
+    )
+    assert (
+        s["client"]
+        .put("/api/v1/proposals/9223372036854775807", json=edited)
+        .status_code
+        == 404
+    )
+
+
+def members(s):
+    response = s["client"].get(f"/api/v1/trips/{s['trip']}")
+    assert response.status_code == 200, response.text
+    return [m["user_id"] for m in response.json()["members"]]
+
+
+def test_leave_and_remove_members(scenario):
+    s = scenario
+    organizer, alice, bob, outsider = s["users"]
+    path = lambda user_id: f"/api/v1/trips/{s['trip']}/members/{user_id}"
+
+    # Alice has a pending proposal and a vote in an open poll.
+    login(s, 1)
+    pending = create(s, title="Alice pending")
+    voted = create(s, title="Alice voted on")
+    login(s, 0)
+    poll = open_poll(s, voted["proposal_id"])
+    login(s, 1)
+    assert vote(s, poll["poll_id"], "YES").status_code == 200
+
+    # Members cannot remove each other, and nobody can remove the organizer.
+    login(s, 2)
+    assert s["client"].delete(path(alice)).status_code == 403
+    login(s, 0)
+    assert s["client"].delete(path(organizer)).status_code == 409
+    assert s["client"].delete(path(outsider)).status_code == 404
+    login(s, 3)
+    assert s["client"].delete(path(outsider)).status_code == 403
+
+    # The organizer removes Alice.
+    login(s, 0)
+    assert s["client"].delete(path(alice)).status_code == 204
+    assert members(s) == [organizer, bob]
+    by_id = {p["proposal_id"]: p for p in proposals(s)}
+    assert by_id[pending["proposal_id"]]["status"] == "WITHDRAWN"
+    open_one = by_id[voted["proposal_id"]]
+    assert open_one["status"] == "OPEN"
+    assert open_one["poll"]["eligible_voter_ids"] == [organizer, bob]
+    assert open_one["poll"]["total_votes"] == 0
+    login(s, 1)
+    assert s["client"].get(f"/api/v1/trips/{s['trip']}").status_code == 403
+    assert vote(s, poll["poll_id"], "NO").status_code == 403
+    removed = s["client"].get("/api/v1/notifications").json()["items"][0]
+    assert removed["event_type"] == "MEMBER_REMOVED"
+    assert removed["action_url"] == "/trips"
+
+    # Bob leaves on his own; the organizer is told.
+    login(s, 2)
+    assert s["client"].delete(path(bob)).status_code == 204
+    assert s["client"].get(f"/api/v1/trips/{s['trip']}").status_code == 403
+    login(s, 0)
+    assert members(s) == [organizer]
+    left = s["client"].get("/api/v1/notifications").json()["items"][0]
+    assert left["event_type"] == "MEMBER_LEFT"
+    assert left["action_url"] == f"/trips/{s['trip']}"
+
+
+def test_itinerary_exports_as_calendar(scenario):
+    s = scenario
+    approved = create(s, title="Museum, morning", latitude=40.7, longitude=-74.0)
+    cancelled = create(s, title="Boat tour")
+    for proposal in (approved, cancelled):
+        poll = open_poll(s, proposal["proposal_id"])
+        assert vote(s, poll["poll_id"], "YES").status_code == 200
+        expire(s, poll["poll_id"])
+    assert close_due_polls(s["factory"]) == 2
+    items = {item["title"]: item for item in itinerary(s)}
+    cancel = s["client"].delete(
+        f"/api/v1/trips/{s['trip']}/itinerary/{items['Boat tour']['item_id']}"
+    )
+    assert cancel.status_code == 204
+
+    path = f"/api/v1/trips/{s['trip']}/itinerary.ics"
+    login(s, 2)  # Any member, not only the organizer.
+    response = s["client"].get(path)
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "text/calendar; charset=utf-8"
+    assert response.headers["content-disposition"].startswith(
+        'attachment; filename="activity-test-itinerary.ics"'
+    )
+    text = response.text.replace("\r\n ", "")
+    assert text.count("BEGIN:VEVENT") == 1
+    assert (
+        f"UID:itinerary-{items['Museum, morning']['item_id']}@group-travel-planner"
+        in text
+    )
+    assert "SUMMARY:Museum\\, morning" in text
+    assert "GEO:40.700000;-74.000000" in text
+    assert "Boat tour" not in text
+
+    login(s, 3)  # Not a member.
+    assert s["client"].get(path).status_code == 403
+    s["client"].cookies.clear()
+    assert s["client"].get(path).status_code == 401

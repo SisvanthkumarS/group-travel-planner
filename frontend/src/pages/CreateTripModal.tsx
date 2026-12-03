@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
-import { useCreateTrip } from '../api/hooks';
+import { useCreateTrip, useDestinationSuggestions } from '../api/hooks';
 import type { CreateTripRequest } from '../api/types';
+import { Combobox, useDebounced } from '../components/Combobox';
 import { Field } from '../components/Field';
 import { Modal } from '../components/Modal';
 import { viewerTimeZone, zoneLabel } from '../lib/format';
@@ -29,6 +30,68 @@ function timeZoneOptions(current: string): string[] {
   return zones.includes(current) ? zones : [current, ...zones];
 }
 
+/**
+ * Destination with place suggestions while typing ("New" offers "New York,
+ * United States"). Free text still works; a suggestion just keeps names tidy.
+ */
+function DestinationField({
+  value,
+  error,
+  onChange,
+}: {
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  const query = useDebounced(value.trim(), 250);
+  const suggestions = useDestinationSuggestions(query);
+  const options =
+    query.length >= 2 && suggestions.data
+      ? suggestions.data.filter((s) => s.label !== value.trim())
+      : [];
+  return (
+    <div className="field">
+      <label htmlFor="trip-destination" className="field__label">
+        Destination
+      </label>
+      <Combobox
+        id="trip-destination"
+        value={value}
+        onChange={onChange}
+        options={options}
+        optionKey={(s) => s.label}
+        onSelect={(s) => onChange(s.label)}
+        loading={
+          value.trim().length >= 2 &&
+          (query !== value.trim() || suggestions.isFetching) &&
+          !suggestions.data
+        }
+        renderOption={(s) => (
+          <>
+            <span className="combobox__main">{s.name}</span>
+            <span className="combobox__sub">
+              {[
+                s.label !== s.name ? s.label : null,
+                s.source === 'attractions' ? 'Places to visit saved' : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </>
+        )}
+        aria-invalid={error ? true : undefined}
+        aria-describedby="trip-destination-message"
+      />
+      <span
+        id="trip-destination-message"
+        className={error ? 'field__error' : 'field__hint'}
+      >
+        {error ?? 'Start typing and pick a suggestion, or type your own.'}
+      </span>
+    </div>
+  );
+}
+
 /** The trip's name, destination, dates and time zone; shared by create and edit. */
 export function TripFields({
   fields,
@@ -50,12 +113,10 @@ export function TripFields({
         onChange={set('name')}
         error={errors.name}
       />
-      <Field
-        label="Destination"
+      <DestinationField
         value={fields.destination}
-        onChange={set('destination')}
         error={errors.destination}
-        hint="One destination per trip."
+        onChange={(value) => onChange('destination', value)}
       />
       <div className="grid-2">
         <Field

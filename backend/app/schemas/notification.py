@@ -20,6 +20,8 @@ NotificationType = Literal[
     "ACTIVITY_REJECTED",
     "ACTIVITY_CANCELLED",
     "TRIP_DELETED",
+    "MEMBER_LEFT",
+    "MEMBER_REMOVED",
 ]
 
 

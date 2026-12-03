@@ -42,6 +42,17 @@ class CreateTripRequest(BaseModel):
         return self
 
 
+class DestinationLocation(BaseModel):
+    """Geocoded destination: its center and the area to show on a map."""
+
+    latitude: float
+    longitude: float
+    south: float
+    west: float
+    north: float
+    east: float = Field(description="Greater than west unless the area crosses 180°.")
+
+
 class TripResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -52,6 +63,10 @@ class TripResponse(BaseModel):
     end_date: date
     timezone: str
     organizer_id: int
+    destination_location: DestinationLocation | None = Field(
+        default=None,
+        description="Looked up from the destination text; null when it could not be found.",
+    )
 
 
 class UpdateTripRequest(BaseModel):

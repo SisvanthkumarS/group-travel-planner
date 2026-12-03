@@ -26,6 +26,8 @@ const KINDS: Record<NotificationEventType, Kind> = {
   ACTIVITY_REJECTED: { label: 'Not added', tone: 'chip--grey' },
   ACTIVITY_CANCELLED: { label: 'Cancelled', tone: 'chip--dashed' },
   TRIP_DELETED: { label: 'Trip deleted', tone: 'chip--grey' },
+  MEMBER_LEFT: { label: 'Left trip', tone: 'chip--grey' },
+  MEMBER_REMOVED: { label: 'Removed', tone: 'chip--grey' },
 };
 
 export function notificationKind(type: NotificationEventType): Kind {

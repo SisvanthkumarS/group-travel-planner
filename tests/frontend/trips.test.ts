@@ -47,3 +47,17 @@ describe('editing a trip (US-18)', () => {
     expect(movesTripCalendar({ timezone: 'UTC' })).toBe(true);
   });
 });
+
+import { calendarFilename } from '../../frontend/src/lib/trips';
+
+describe('calendar export file name', () => {
+  it('matches the server: lower-case slug, non-Latin names fall back', () => {
+    expect(calendarFilename('Summer in NYC!')).toBe(
+      'summer-in-nyc-itinerary.ics',
+    );
+    expect(calendarFilename('东京之旅')).toBe('trip-itinerary.ics');
+    expect(calendarFilename('  --Paris 2030--  ')).toBe(
+      'paris-2030-itinerary.ics',
+    );
+  });
+});

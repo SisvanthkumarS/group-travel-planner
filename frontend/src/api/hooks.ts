@@ -3,6 +3,7 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ import {
   type Bounds,
 } from '../lib/attractions';
 import { getAttraction, listAttractions } from './attractions';
+import { suggestDestinations } from './destinations';
 import { LIVE_REFRESH_MS, tripIsGone } from '../lib/live';
 import { NOTIFICATIONS_POLL_MS } from '../lib/notifications';
 import { proposalsRefetchInterval } from '../lib/proposals';
@@ -35,6 +37,7 @@ import {
   listProposals,
   openPoll,
   resolvePoll,
+  updateProposal,
   vote,
   withdrawProposal,
 } from './proposals';
@@ -52,6 +55,7 @@ import {
   deleteTrip,
   getTrip,
   listTrips,
+  removeMember,
   updateTrip,
 } from './trips';
 import type {
@@ -61,6 +65,7 @@ import type {
   NotificationPreferences,
   RespondInvitationRequest,
   Trip,
+  UpdateProposalRequest,
   UpdateTripRequest,
 } from './types';
 
@@ -184,6 +189,26 @@ export function useDeleteTrip() {
   });
 }
 
+/**
+ * Remove a member (organizer) or leave (your own id). Removing refreshes the
+ * trip; leaving drops it from the list, as the trip is no longer readable.
+ */
+export function useRemoveMember(tripId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { userId: number; leaving: boolean }) =>
+      removeMember(tripId, vars.userId),
+    onSuccess: (_data, vars) => {
+      if (!vars.leaving)
+        return qc.invalidateQueries({ queryKey: queryKeys.trip(tripId) });
+      qc.setQueryData<Trip[]>(queryKeys.trips, (trips) =>
+        trips?.filter((t) => t.trip_id !== tripId),
+      );
+      return qc.invalidateQueries({ queryKey: queryKeys.trips, exact: true });
+    },
+  });
+}
+
 export function useRespondToInvitation() {
   const qc = useQueryClient();
   return useMutation({
@@ -217,6 +242,13 @@ function useTripMutation<TVars>(
 export const useCreateProposal = (tripId: number) =>
   useTripMutation(tripId, (body: CreateProposalRequest) =>
     createProposal(tripId, body),
+  );
+
+export const useUpdateProposal = (tripId: number) =>
+  useTripMutation(
+    tripId,
+    (vars: { proposalId: number; body: UpdateProposalRequest }) =>
+      updateProposal(vars.proposalId, vars.body),
   );
 
 export const useWithdrawProposal = (tripId: number) =>
@@ -330,6 +362,27 @@ export const useAttractionsInBounds = (
     enabled,
   });
 
+/**
+ * Several marker searches at once, e.g. the variants of a trip destination.
+ * Results come back in the same order as the terms.
+ */
+export const useAttractionSearches = (
+  terms: string[],
+  limit: number,
+  enabled = true,
+) =>
+  useQueries({
+    queries: terms.map((q) => {
+      const filters = { q, limit };
+      return {
+        queryKey: queryKeys.attractionMarkers(boundsKey(null), filters),
+        queryFn: () => listAttractions(null, filters),
+        staleTime: ATTRACTION_STALE_MS,
+        enabled,
+      };
+    }),
+  });
+
 /** Full details for one attraction; null id waits. 404 means it was hidden. */
 export const useAttraction = (attractionId: number | null) =>
   useQuery({
@@ -349,3 +402,25 @@ export function useFetchAttraction() {
       staleTime: ATTRACTION_STALE_MS,
     });
 }
+
+/** Details for several attractions at once, e.g. every attraction on the itinerary. */
+export const useAttractionsByIds = (ids: number[]) =>
+  useQueries({
+    queries: ids.map((id) => ({
+      queryKey: queryKeys.attraction(id),
+      queryFn: () => getAttraction(id),
+      staleTime: ATTRACTION_STALE_MS,
+      retry: false,
+    })),
+  });
+
+/** Type-ahead suggestions; pass already-debounced text. Under 2 characters waits. */
+export const useDestinationSuggestions = (q: string) =>
+  useQuery({
+    queryKey: queryKeys.destinationSuggestions(q.trim().toLowerCase()),
+    queryFn: () => suggestDestinations(q.trim()),
+    enabled: q.trim().length >= 2,
+    staleTime: 10 * 60_000,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });

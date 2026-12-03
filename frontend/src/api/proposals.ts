@@ -5,6 +5,7 @@ import type {
   Poll,
   Proposal,
   ResolvePollRequest,
+  UpdateProposalRequest,
   Vote,
   VoteRequest,
 } from './types';
@@ -16,6 +17,12 @@ export const listProposals = (tripId: number) =>
 
 export const createProposal = (tripId: number, body: CreateProposalRequest) =>
   apiRequest<Proposal>(`/trips/${tripId}/proposals`, { method: 'POST', body });
+
+/** Author only, while PENDING and before a poll: replace every detail. */
+export const updateProposal = (
+  proposalId: number,
+  body: UpdateProposalRequest,
+) => apiRequest<Proposal>(`/proposals/${proposalId}`, { method: 'PUT', body });
 
 export const withdrawProposal = (proposalId: number) =>
   apiRequest<Proposal>(`/proposals/${proposalId}/withdraw`, {

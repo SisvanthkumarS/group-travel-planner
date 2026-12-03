@@ -30,6 +30,7 @@ export type DraftDecision = Schemas['AiChatDraftDecisionRequest']['decision'];
 export type Proposal = Schemas['ProposalResponse'];
 export type ProposalStatus = Proposal['status'];
 export type CreateProposalRequest = Schemas['CreateProposalRequest'];
+export type UpdateProposalRequest = Schemas['UpdateProposalRequest'];
 
 export type Poll = Schemas['PollResponse'];
 export type Vote = Schemas['VoteResponse'];
@@ -43,6 +44,8 @@ export type ItineraryItem = Schemas['ItineraryItemResponse'];
 export type Attraction = Schemas['AttractionResponse'];
 /** Map marker (GET /attractions): id, name, coordinates, category, city, summary. */
 export type AttractionSummary = Schemas['AttractionSummaryResponse'];
+/** Type-ahead suggestion for a trip destination (GET /destinations/suggestions). */
+export type DestinationSuggestion = Schemas['DestinationSuggestionResponse'];
 
 // Named AppNotification so it doesn't shadow the browser's Notification type.
 export type AppNotification = Schemas['NotificationResponse'];

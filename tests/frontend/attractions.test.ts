@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { areaCorners, fitPlan } from '../../frontend/src/lib/map';
 import {
   attractionQuery,
+  destinationSearchTerms,
   boundsKey,
   mayHaveMore,
   normalizeBounds,
@@ -87,5 +89,70 @@ describe('GET /attractions query string', () => {
   it('flags a full page so the map can say "zoom in"', () => {
     expect(mayHaveMore(200)).toBe(true);
     expect(mayHaveMore(199)).toBe(false);
+  });
+});
+
+describe('destinationSearchTerms', () => {
+  it('tries the destination as typed, then simpler names', () => {
+    expect(destinationSearchTerms('New York City')).toEqual([
+      'New York City',
+      'New York',
+    ]);
+    expect(destinationSearchTerms('New York City, USA')).toEqual([
+      'New York City, USA',
+      'New York City',
+      'New York',
+      'USA',
+    ]);
+  });
+
+  it('expands common abbreviations', () => {
+    expect(destinationSearchTerms('NYC')).toEqual(['NYC', 'New York']);
+    expect(destinationSearchTerms(' sf ')).toEqual(['sf', 'San Francisco']);
+  });
+
+  it('keeps plain names and drops duplicates and blanks', () => {
+    expect(destinationSearchTerms('Paris')).toEqual(['Paris']);
+    expect(destinationSearchTerms('Tokyo, tokyo,')).toEqual([
+      'Tokyo, tokyo,',
+      'Tokyo',
+    ]);
+    expect(destinationSearchTerms('Kansas City')).toEqual([
+      'Kansas City',
+      'Kansas',
+    ]);
+  });
+});
+
+describe('areaCorners', () => {
+  it('frames a stored destination area', () => {
+    const corners = areaCorners({
+      south: 40.5,
+      west: -74.3,
+      north: 40.9,
+      east: -73.7,
+    });
+    expect(corners).toEqual([
+      { lat: 40.5, lng: -74.3 },
+      { lat: 40.9, lng: -73.7 },
+    ]);
+    expect(fitPlan(corners)).toEqual({
+      kind: 'bounds',
+      south: 40.5,
+      west: -74.3,
+      north: 40.9,
+      east: -73.7,
+    });
+  });
+
+  it('keeps an area that crosses 180° on one side and ignores a missing area', () => {
+    expect(
+      areaCorners({ south: -20, west: 177, north: -12, east: -178 }),
+    ).toEqual([
+      { lat: -20, lng: 177 },
+      { lat: -12, lng: 182 },
+    ]);
+    expect(areaCorners(null)).toEqual([]);
+    expect(areaCorners(undefined)).toEqual([]);
   });
 });

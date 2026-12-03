@@ -1,9 +1,19 @@
+import re
 from collections.abc import Sequence
 
-from sqlalchemy import func, or_, select, tuple_
+from sqlalchemy import case, func, or_, select, tuple_
 from sqlalchemy.orm import Session
 
 from backend.app.models.attraction import Attraction
+
+
+def _escape_like(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def compact(text: str) -> str:
+    """Letters and digits only, lower case: "9/11 Memorial" -> "911memorial"."""
+    return re.sub(r"[^0-9a-z]", "", text.lower())
 
 
 def natural_key(name: str, city: str | None) -> tuple[str, str]:
@@ -56,20 +66,60 @@ class AttractionRepository:
             query = query.where(func.lower(Attraction.category) == category.strip().lower())
         if city:
             query = query.where(func.lower(Attraction.city) == city.strip().lower())
+        order = [Attraction.name, Attraction.attraction_id]
         if q:
-            escaped = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            pattern = f"%{escaped}%"
-            query = query.where(
-                or_(
-                    Attraction.name.ilike(pattern, escape="\\"),
-                    Attraction.city.ilike(pattern, escape="\\"),
-                    Attraction.address.ilike(pattern, escape="\\"),
+            text = q.strip()
+            pattern = f"%{_escape_like(text)}%"
+            matches = [
+                Attraction.name.ilike(pattern, escape="\\"),
+                Attraction.city.ilike(pattern, escape="\\"),
+                Attraction.address.ilike(pattern, escape="\\"),
+            ]
+            # Ignore punctuation and spaces, so "911" finds "9/11 Memorial".
+            letters = compact(text)
+            if letters:
+                matches.append(
+                    func.regexp_replace(func.lower(Attraction.name), "[^0-9a-z]", "", "g").like(
+                        f"%{letters}%"
+                    )
                 )
-            )
-        query = query.order_by(Attraction.name, Attraction.attraction_id)
+            query = query.where(or_(*matches))
+            # Names that start with the text come first, for type-ahead lists.
+            starts = Attraction.name.ilike(f"{_escape_like(text)}%", escape="\\")
+            order.insert(0, case((starts, 0), else_=1))
+        query = query.order_by(*order)
         if limit is not None:
             query = query.limit(limit)
         return list(self.session.scalars(query))
+
+    def by_names(self, names: Sequence[str]) -> list[Attraction]:
+        """Active attractions named like one of `names`, ignoring case, spaces and punctuation."""
+        keys = {compact(name) for name in names} - {""}
+        if not keys:
+            return []
+        name_key = func.regexp_replace(func.lower(Attraction.name), "[^0-9a-z]", "", "g")
+        query = (
+            select(Attraction)
+            .where(Attraction.is_active.is_(True), name_key.in_(keys))
+            .order_by(Attraction.attraction_id)
+        )
+        return list(self.session.scalars(query))
+
+    def cities(self, prefix: str, limit: int) -> list[tuple[str, str | None]]:
+        """Distinct (city, country) of active attractions whose city starts with `prefix`."""
+        pattern = f"{_escape_like(prefix.strip())}%"
+        query = (
+            select(Attraction.city, Attraction.country)
+            .where(
+                Attraction.is_active.is_(True),
+                Attraction.city.is_not(None),
+                Attraction.city.ilike(pattern, escape="\\"),
+            )
+            .group_by(Attraction.city, Attraction.country)
+            .order_by(func.count().desc(), Attraction.city)
+            .limit(limit)
+        )
+        return [(city, country) for city, country in self.session.execute(query)]
 
     def add(self, attraction: Attraction) -> Attraction:
         self.session.add(attraction)

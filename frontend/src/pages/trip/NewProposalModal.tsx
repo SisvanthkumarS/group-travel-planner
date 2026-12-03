@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
-import { useCreateProposal } from '../../api/hooks';
-import type { Attraction } from '../../api/types';
+import { useCreateProposal, useUpdateProposal } from '../../api/hooks';
+import type { Attraction, Proposal } from '../../api/types';
 import { Field } from '../../components/Field';
 import { Modal } from '../../components/Modal';
-import { tripDates, zoneLabel } from '../../lib/format';
+import { toDateTimeLocal, tripDates, zoneLabel } from '../../lib/format';
 import {
   validateProposal,
   type ProposalErrors as Errors,
@@ -13,6 +13,7 @@ import {
 import {
   buildProposalBody,
   foreignCurrency,
+  placeOfProposal,
   pickedFrom,
   placeAfterRename,
   placeError,
@@ -37,27 +38,51 @@ const EMPTY: ProposalFields = {
 /**
  * US-07 with a place (F3): pick an attraction on the map, type a name and drop
  * a pin, or just type a name. `initialAttraction` comes from "Start a proposal".
+ * With `editing`, the same form changes the author's own pending proposal.
  */
 export function NewProposalModal({
   onClose,
   initialAttraction,
+  editing,
 }: {
   onClose: () => void;
   initialAttraction?: Attraction;
+  editing?: Proposal;
 }) {
   const { trip } = useTripContext();
   const create = useCreateProposal(trip.trip_id);
+  const update = useUpdateProposal(trip.trip_id);
+  const saving = editing ? update.isPending : create.isPending;
   const [fields, setFields] = useState<ProposalFields>(() =>
-    initialAttraction
-      ? prefillFromAttraction(EMPTY, {}, initialAttraction)
-      : EMPTY,
+    editing
+      ? {
+          title: editing.title,
+          location: editing.location,
+          starts_at: toDateTimeLocal(
+            new Date(editing.starts_at),
+            trip.timezone,
+          ),
+          ends_at: toDateTimeLocal(new Date(editing.ends_at), trip.timezone),
+          estimated_cost: String(Number(editing.estimated_cost)),
+          description: editing.description,
+        }
+      : initialAttraction
+        ? prefillFromAttraction(EMPTY, {}, initialAttraction)
+        : EMPTY,
   );
   const [place, setPlace] = useState<Place>(() =>
-    initialAttraction
-      ? { mode: 'attraction', attraction: pickedFrom(initialAttraction) }
-      : { mode: 'text' },
+    editing
+      ? placeOfProposal(editing)
+      : initialAttraction
+        ? { mode: 'attraction', attraction: pickedFrom(initialAttraction) }
+        : { mode: 'text' },
   );
-  const [touched, setTouched] = useState<Touched>({});
+  // When editing, what the author wrote is kept if they pick another place.
+  const [touched, setTouched] = useState<Touched>(() =>
+    editing
+      ? { title: true, description: true, estimated_cost: true, ends_at: true }
+      : {},
+  );
   const [picking, setPicking] = useState<'attraction' | 'pin' | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [placeProblem, setPlaceProblem] = useState<string | null>(null);
@@ -115,7 +140,10 @@ export function NewProposalModal({
     setPlaceProblem(null);
     if (Object.keys(found).length) return;
     try {
-      await create.mutateAsync(buildProposalBody(place, fields, trip.timezone));
+      const body = buildProposalBody(place, fields, trip.timezone);
+      if (editing)
+        await update.mutateAsync({ proposalId: editing.proposal_id, body });
+      else await create.mutateAsync(body);
       onClose();
     } catch (e) {
       const fieldErrors =
@@ -126,7 +154,11 @@ export function NewProposalModal({
       if (known.length) setErrors(fieldErrors as Errors);
       if (!aboutPlace && !known.length)
         setFormError(
-          e instanceof Error ? e.message : 'Could not submit the proposal.',
+          e instanceof ApiError && e.status === 409
+            ? 'Voting has already been opened for this proposal, or it was withdrawn, so it can no longer be edited.'
+            : e instanceof Error
+              ? e.message
+              : 'Could not submit the proposal.',
         );
     }
   }
@@ -135,7 +167,7 @@ export function NewProposalModal({
 
   return (
     <Modal
-      title="New proposal"
+      title={editing ? 'Edit proposal' : 'New proposal'}
       size="lg"
       subtitle={
         <>
@@ -331,8 +363,17 @@ export function NewProposalModal({
           )}
         </div>
         <div className="notice">
-          It starts as <strong>Pending</strong>. The organizer opens a poll, and
-          if the group votes yes it goes on the itinerary.
+          {editing ? (
+            <>
+              You can edit it until the organizer opens a poll. Everyone sees
+              the new details right away.
+            </>
+          ) : (
+            <>
+              It starts as <strong>Pending</strong>. The organizer opens a poll,
+              and if the group votes yes it goes on the itinerary.
+            </>
+          )}
         </div>
         <div className="actions">
           <button
@@ -342,12 +383,14 @@ export function NewProposalModal({
           >
             Cancel
           </button>
-          <button
-            type="submit"
-            className="btn btn--primary"
-            disabled={create.isPending}
-          >
-            {create.isPending ? 'Submitting…' : 'Submit proposal'}
+          <button type="submit" className="btn btn--primary" disabled={saving}>
+            {editing
+              ? saving
+                ? 'Saving…'
+                : 'Save changes'
+              : saving
+                ? 'Submitting…'
+                : 'Submit proposal'}
           </button>
         </div>
       </form>

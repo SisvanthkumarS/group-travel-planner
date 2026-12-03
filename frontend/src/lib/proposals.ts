@@ -1,7 +1,12 @@
 // Pure rules for showing proposals. The backend decides outcomes; this only
 // sorts, groups and works out what the current user can do.
 import { LIVE_REFRESH_MS } from './live';
-import type { Poll, Proposal, ProposalStatus } from '../api/types';
+import type {
+  ItineraryItem,
+  Poll,
+  Proposal,
+  ProposalStatus,
+} from '../api/types';
 
 export type Viewer = { userId: number; isOrganizer: boolean };
 
@@ -43,6 +48,72 @@ export function canWithdraw(proposal: Proposal, userId: number): boolean {
   return (
     proposal.author_id === userId &&
     (proposal.status === 'PENDING' || proposal.status === 'OPEN')
+  );
+}
+
+/** The author can edit a proposal until a poll is opened on it (or it is withdrawn). */
+export function canEdit(proposal: Proposal, userId: number): boolean {
+  return (
+    proposal.author_id === userId &&
+    proposal.status === 'PENDING' &&
+    !proposal.poll
+  );
+}
+
+/** Another activity whose time overlaps a proposal's. */
+export type ScheduleConflict = {
+  key: string;
+  title: string;
+  starts_at: string;
+  ends_at: string;
+  /** itinerary: already planned; voting: its poll is open; tied: awaiting the organizer. */
+  kind: 'itinerary' | 'voting' | 'tied';
+};
+
+const overlaps = (
+  a: { starts_at: string; ends_at: string },
+  b: { starts_at: string; ends_at: string },
+) =>
+  Date.parse(a.starts_at) < Date.parse(b.ends_at) &&
+  Date.parse(b.starts_at) < Date.parse(a.ends_at);
+
+/**
+ * What a proposal would clash with if approved: itinerary activities and
+ * proposals that may still join the itinerary (open polls and ties). Activities
+ * that only touch, one ending as the other starts, do not clash.
+ */
+export function scheduleConflicts(
+  proposal: Proposal,
+  itinerary: ItineraryItem[],
+  proposals: Proposal[],
+): ScheduleConflict[] {
+  const planned = itinerary
+    .filter(
+      (i) => i.proposal_id !== proposal.proposal_id && overlaps(proposal, i),
+    )
+    .map((i) => ({
+      key: `i-${i.item_id}`,
+      title: i.title,
+      starts_at: i.starts_at,
+      ends_at: i.ends_at,
+      kind: 'itinerary' as const,
+    }));
+  const pending = proposals
+    .filter(
+      (p) =>
+        p.proposal_id !== proposal.proposal_id &&
+        (p.status === 'OPEN' || p.status === 'TIED') &&
+        overlaps(proposal, p),
+    )
+    .map((p) => ({
+      key: `p-${p.proposal_id}`,
+      title: p.title,
+      starts_at: p.starts_at,
+      ends_at: p.ends_at,
+      kind: p.status === 'OPEN' ? ('voting' as const) : ('tied' as const),
+    }));
+  return [...planned, ...pending].sort(
+    (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at),
   );
 }
 
