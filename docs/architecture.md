@@ -174,8 +174,8 @@ Migration `0012` adds the `attractions` table and a nullable
 `proposals.attraction_id` (ON DELETE SET NULL). `AttractionController` serves
 read-only map markers and details of active attractions to signed-in users.
 Names are unique per city through a case-insensitive expression index.
-Attractions are loaded from `tests/backend/data/attractions.json` by
-`tests/backend/scripts/seed_attractions.py`, which locks matched rows and upserts the whole
+Attractions are loaded from `backend/src/attractions.json` by
+`backend/scripts/seed_attractions.py`, which locks matched rows and upserts the whole
 file in one transaction; hiding an attraction sets `is_active` to false. When a
 proposal supplies `attraction_id`, `ActivityService` copies the active
 attraction's name and coordinates into the proposal and fills omitted title,
