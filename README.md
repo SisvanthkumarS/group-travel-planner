@@ -2,6 +2,37 @@
 
 Collaborative group trip planner: participants propose activities, vote in organizer-run polls, and approved plans land on a shared itinerary automatically. NYU CS-GY 6063, Team 10.
 
+## Project information
+
+- **Project:** Group Travel Planner
+- **Group:** Team 10
+- **Course:** Software Engineering I (CS-GY 6063)
+- **Section:** I2
+- **Semester:** Fall 2026
+- **Instructor:** Dr. Raz Saremi
+- **Repository:** <https://github.com/SisvanthkumarS/group-travel-planner>
+- **Deployment:** <https://group-travel-planner.cloud/>
+- **Releases:** [GitHub Releases](https://github.com/SisvanthkumarS/group-travel-planner/releases)
+
+### Team members
+
+| Full name                  | GitHub username |
+| -------------------------- | --------------- |
+| Ken Chen                   | KC13579         |
+| Hubert Chang               | hubertchang417  |
+| Ruixin Xu                  | xrx1            |
+| Ningyuan Huang             | LogicDX342      |
+| Sisvanthkumar Sathivadivel | SisvanthkumarS  |
+
+### AI-use disclosure
+
+AI tools, including ChatGPT/Codex, were used to assist with development,
+debugging, and drafting and reviewing project documentation. The team is
+responsible for reviewing and verifying the submitted implementation and
+its documentation.
+
+
+## Product features
 The React frontend includes registration and sign-in, trip lists and creation,
 invitations, activity proposals, voting, and the shared itinerary. It uses the
 backend's HttpOnly JWT cookie, sends credentials and the required CSRF header,
@@ -10,7 +41,8 @@ testing the complete flow.
 
 The FastAPI backend supports:
 
-- Registration, email/username login, and logout.
+- Registration with a minimum password length of eight characters, email/username
+  login, and logout.
 - SMTP email sending (including Hostinger) and an opt-in test notification to the
   signed-in user.
 - Persistent in-app notifications, independent in-app/email preferences, and a
@@ -18,7 +50,8 @@ The FastAPI backend supports:
 - Trip creation with an organizer membership, member-only trip details, listing,
   organizer-only partial updates (US-18), and organizer-only deletion.
 - Invitations to registered users, acceptance/decline, and an eight-participant
-  limit including the organizer.
+  limit including the organizer. Invitation responses include trip details and
+  the inviter's username.
 - Activity proposals with description, estimated cost, and timezone-aware times;
   a maximum of 100 proposals per trip; and author-only withdrawal while pending
   or open before the poll deadline.
@@ -33,19 +66,99 @@ The FastAPI backend supports:
 - Automatic addition of approved activities to the itinerary exactly once,
   chronological retrieval, and organizer-only cancellation. Canceled proposals
   retain their poll outcome, vote history, and any tie decision.
+- Shared trip chat with AI-assisted answers and proposal or itinerary drafts.
+  Accepted drafts become pending proposals and follow the ordinary voting process.
+- Destination suggestions, geocoding, place search, and itinerary maps with
+  numbered stops and daily map connections.
+- Calendar export of approved itinerary activities in iCalendar (`.ics`) format.
+- Editing pending proposals before polls open, and leaving a trip or removing
+  members subject to authorization rules.
 
 Request and response contracts are in [docs/openapi.yaml](docs/openapi.yaml);
 implementation details are in [docs/architecture.md](docs/architecture.md).
 
-## Current integration gaps
 
-- The trip form defaults to the browser's timezone; choose the destination's
-  timezone when it differs.
-- `GET /auth/me` is not implemented. Session restoration tries it, then falls
-  back to cached user display data after verifying the cookie with `GET /trips`.
-- Invitation responses contain IDs, without the trip name or organizer name.
-- The frontend requires eight-character registration passwords, but backend
-  registration currently accepts passwords of one or more characters.
+
+## Quick start (Docker only)
+
+This is the recommended setup for grading from a clean clone. Install Git and
+Docker with Docker Compose v2 (with `include` support), and make sure Docker is
+running. Node.js, pnpm, uv, and Python do not need to be installed on the host
+for this container-based setup. Ensure ports 5173, 8000, 5432, and 6379 are free.
+The PostgreSQL/PostGIS service uses a Linux AMD64 image; non-AMD64 hosts may
+require Docker's AMD64 emulation support.
+
+### 1. Clone the repository
+
+```sh
+git clone https://github.com/SisvanthkumarS/group-travel-planner.git
+cd group-travel-planner
+```
+
+For final grading, check out the final release tag listed on the
+[Releases page](https://github.com/SisvanthkumarS/group-travel-planner/releases)
+before proceeding.
+
+### 2. Create local environment files
+
+On macOS/Linux (or Git Bash):
+
+```sh
+cp .env.example .env
+cp docker/.env.example docker/.env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item docker/.env.example docker/.env
+```
+
+These commands assume a clean clone. Do not overwrite existing local environment
+files. The templates provide disposable development settings; keep `APP_ENV=development`
+in `docker/.env` to enable demo data. No real API or SMTP credentials are required
+for the core trip, proposal, voting, and itinerary workflows. Optional provider
+credentials belong only in the ignored local environment files, never in Git.
+
+### 3. Start the application
+
+Run from the repository root (same commands on Windows, macOS, and Linux):
+
+```sh
+docker compose --env-file docker/.env -f docker/compose.dev.yml up -d --build
+docker compose --env-file docker/.env -f docker/compose.dev.yml ps
+```
+
+The development configuration starts PostgreSQL and Redis, builds the backend,
+applies Alembic migrations, initializes curated attractions and development demo
+data, and starts FastAPI and the Vite frontend. Wait until the backend is healthy
+and the frontend is ready. The first build requires internet access to download
+images and dependencies.
+
+- Application: <http://localhost:5173>
+- API documentation: <http://localhost:8000/docs>
+
+If a service fails to start, inspect its logs:
+
+```sh
+docker compose --env-file docker/.env -f docker/compose.dev.yml logs --tail=100 backend frontend
+```
+
+### 4. Explore the demo data
+
+Sign in with username `demo.traveler` and the disposable development password
+`TravelDemo2026!`. See the Development section below for the companion accounts
+and a grader walkthrough. These accounts are for local development only.
+
+### 5. Stop the application
+
+```sh
+docker compose --env-file docker/.env -f docker/compose.dev.yml down
+```
+
+The database and Redis volumes persist unless explicitly removed.
+
 
 ## Setup
 
@@ -62,8 +175,10 @@ cp .env.example .env
 cp docker/.env.example docker/.env
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` for the last command. Keep existing
-local environment values if you already have `.env`. `pnpm install --frozen-lockfile` installs Husky hooks.
+On PowerShell, use `Copy-Item .env.example .env`. Keep existing local environment
+values if you already have `.env`. The first `pnpm run dev` creates
+`docker/.env` from `docker/.env.example` if needed; existing values are preserved.
+`pnpm install --frozen-lockfile` installs Husky hooks.
 Ensure `uv` and Node are on PATH in the terminal or Git client used for commits.
 
 ## Redis and refresh sessions
@@ -179,7 +294,22 @@ For Docker development, run:
 pnpm run dev
 ```
 
-The backend image is built on first use; rebuild it after dependency changes.
+After migrations, the development backend synchronizes demo accounts and trips.
+Sign in at <http://localhost:5173> with the teacher account:
+
+| Username        | Password          |
+| --------------- | ----------------- |
+| `demo.traveler` | `TravelDemo2026!` |
+
+The three companion accounts are `maya.chen`, `leo.martin`, and `nina.patel`;
+they use the same demo password. The teacher organizes **New York City Getaway**
+and is a member of **Montreal Food and Arts Weekend**, which Maya organizes.
+Both trips have several members, proposals at different stages, and shared chat
+messages. Approved activities appear on their itineraries. Demo data is only
+created or updated when `APP_ENV=development`; backend startup skips it in other
+environments. Restart the backend to synchronize seed changes with an existing
+development database. The backend image is built on first use; rebuild it after
+dependency or startup-script changes.
 This starts PostgreSQL and Redis, runs Alembic migrations once the database is
 healthy, then starts FastAPI and Vite with hot reload. Open the frontend at
 <http://localhost:5173>. Source edits under `frontend/src` and `backend/app` reload
