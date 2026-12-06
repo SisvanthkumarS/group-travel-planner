@@ -31,8 +31,8 @@ debugging, and drafting and reviewing project documentation. The team is
 responsible for reviewing and verifying the submitted implementation and
 its documentation.
 
-
 ## Product features
+
 The React frontend includes registration and sign-in, trip lists and creation,
 invitations, activity proposals, voting, and the shared itinerary. It uses the
 backend's HttpOnly JWT cookie, sends credentials and the required CSRF header,
@@ -76,8 +76,6 @@ The FastAPI backend supports:
 
 Request and response contracts are in [docs/openapi.yaml](docs/openapi.yaml);
 implementation details are in [docs/architecture.md](docs/architecture.md).
-
-
 
 ## Quick start (Docker only)
 
@@ -158,7 +156,6 @@ docker compose --env-file docker/.env -f docker/compose.dev.yml down
 ```
 
 The database and Redis volumes persist unless explicitly removed.
-
 
 ## Setup
 
