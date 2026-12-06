@@ -62,6 +62,31 @@ def _coordinate(value, limit: float) -> float | None:
     return number if math.isfinite(number) and -limit <= number <= limit else None
 
 
+_LATITUDE_KEYS = ("latitude", "lat")
+_LONGITUDE_KEYS = ("longitude", "lng", "lon", "long")
+_POSITION_KEYS = ("coordinates", "coords", "position", "geo", "location_coordinates")
+
+
+def _first(values: dict, keys: tuple[str, ...]):
+    return next((values[key] for key in keys if values.get(key) is not None), None)
+
+
+def _position(data: dict) -> tuple[object, object]:
+    """The venue's position however the model wrote it: "latitude"/"longitude",
+    "lat"/"lng", or a "coordinates" object, [lat, lng] pair or "lat, lng" text."""
+    latitude, longitude = _first(data, _LATITUDE_KEYS), _first(data, _LONGITUDE_KEYS)
+    if latitude is not None or longitude is not None:
+        return latitude, longitude
+    nested = _first(data, _POSITION_KEYS)
+    if isinstance(nested, dict):
+        return _first(nested, _LATITUDE_KEYS), _first(nested, _LONGITUDE_KEYS)
+    if isinstance(nested, str):
+        nested = nested.split(",")
+    if isinstance(nested, list | tuple) and len(nested) == 2:
+        return nested[0], nested[1]
+    return None, None
+
+
 class AiChatDraftActivity(ProposalDetails):
     """One drafted activity, with where it is on the map and what the place is."""
 
@@ -79,8 +104,9 @@ class AiChatDraftActivity(ProposalDetails):
         if not isinstance(data, dict):
             return data
         data = dict(data)
-        latitude = _coordinate(data.get("latitude"), 90)
-        longitude = _coordinate(data.get("longitude"), 180)
+        latitude, longitude = _position(data)
+        latitude = _coordinate(latitude, 90)
+        longitude = _coordinate(longitude, 180)
         # Both or neither; (0, 0) is in the ocean and almost always a placeholder.
         if latitude is None or longitude is None or (latitude == 0 and longitude == 0):
             latitude = longitude = None
