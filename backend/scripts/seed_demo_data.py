@@ -9,8 +9,6 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from sqlalchemy import select
-
 from backend.app.core.database import SessionLocal
 from backend.app.core.security import hash_password
 from backend.app.models import AiChatMessage, AiChatSession, TripMember, User
@@ -23,6 +21,7 @@ from backend.app.models.activity import (
     VoteHistory,
 )
 from backend.app.models.trip import Trip
+from sqlalchemy import select
 
 DEMO_USERNAME = "demo.traveler"
 DEMO_EMAIL = "demo.traveler@example.com"
@@ -124,10 +123,28 @@ DEMO_TRIPS = (
             },
         ),
         "messages": (
-            ("maya.chen", "USER", "I found a few ideas for the first day. Central Park in the morning sounds relaxed."),
-            (None, "ASSISTANT", "That leaves plenty of time to meet up for dinner. The Chinatown proposal is waiting for the group."),
-            ("leo.martin", "USER", "I voted yes on the sunset view. The ticket price seems worth it."),
-            ("demo.traveler", "USER", "Nice. Let's check everyone's votes before we lock that one in."),
+            (
+                "maya.chen",
+                "USER",
+                "I found a few ideas for the first day. Central Park "
+                "in the morning sounds relaxed.",
+            ),
+            (
+                None,
+                "ASSISTANT",
+                "That leaves plenty of time to meet up for dinner. The Chinatown "
+                "proposal is waiting for the group.",
+            ),
+            (
+                "leo.martin",
+                "USER",
+                "I voted yes on the sunset view. The ticket price seems worth it.",
+            ),
+            (
+                "demo.traveler",
+                "USER",
+                "Nice. Let's check everyone's votes before we lock that one in.",
+            ),
         ),
     },
     {
@@ -180,10 +197,26 @@ DEMO_TRIPS = (
             },
         ),
         "messages": (
-            ("maya.chen", "USER", "Welcome to the Montreal trip! I added the walking tour and market as options."),
-            ("demo.traveler", "USER", "The market sounds great. I can help compare food stops nearby."),
-            (None, "ASSISTANT", "The walking tour is on the itinerary. The market tasting is open for votes."),
-            ("nina.patel", "USER", "I would love to finish the day with live music if everyone is up for it."),
+            (
+                "maya.chen",
+                "USER",
+                "Welcome to the Montreal trip! I added the walking tour and market as options.",
+            ),
+            (
+                "demo.traveler",
+                "USER",
+                "The market sounds great. I can help compare food stops nearby.",
+            ),
+            (
+                None,
+                "ASSISTANT",
+                "The walking tour is on the itinerary. The market tasting is open for votes.",
+            ),
+            (
+                "nina.patel",
+                "USER",
+                "I would love to finish the day with live music if everyone is up for it.",
+            ),
         ),
     },
 )
@@ -222,7 +255,9 @@ def sync_proposal(session, trip, users, member_names, activity, trip_start):
         session.add(proposal)
 
     proposal.title = activity["title"]
-    proposal.author_id = users.get(activity.get("author", DEMO_USERNAME), users[DEMO_USERNAME]).user_id
+    proposal.author_id = users.get(
+        activity.get("author", DEMO_USERNAME), users[DEMO_USERNAME]
+    ).user_id
     proposal.description = activity["description"]
     proposal.estimated_cost = Decimal(activity["cost"])
     proposal.location = activity["location"]
@@ -278,9 +313,7 @@ def sync_proposal(session, trip, users, member_names, activity, trip_start):
         for user_name in voters:
             eligible = session.get(EligibleVoter, (poll.poll_id, users[user_name].user_id))
             if eligible is None:
-                session.add(
-                    EligibleVoter(poll_id=poll.poll_id, user_id=users[user_name].user_id)
-                )
+                session.add(EligibleVoter(poll_id=poll.poll_id, user_id=users[user_name].user_id))
 
         seeded_votes = {name: choice for name, choice in activity["votes"]}
         for user_name in voters:
@@ -381,9 +414,7 @@ def main() -> int:
                 ensure_membership(session, trip.trip_id, users[user_name].user_id, role)
 
             for activity in trip_spec["activities"]:
-                sync_proposal(
-                    session, trip, users, trip_spec["members"], activity, start_date
-                )
+                sync_proposal(session, trip, users, trip_spec["members"], activity, start_date)
             sync_shared_chat(session, trip, trip_spec["messages"], users)
 
     print("Demo accounts, trips, activities, and shared chats are up to date.")
