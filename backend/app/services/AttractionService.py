@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
+from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -61,7 +62,7 @@ class AttractionService:
     def seed(self, file: AttractionSeedFile) -> SeedResult:
         """Create or update attractions matched by case-insensitive name and city.
 
-        Used by tests/backend/scripts/seed_attractions.py; there is no HTTP route. Raises
+        Used by backend/scripts/seed_attractions.py; there is no HTTP route. Raises
         ValueError for duplicates in the file or a conflicting concurrent write.
         """
         keys = [natural_key(item.name, item.city) for item in file.attractions]
@@ -75,6 +76,8 @@ class AttractionService:
         now = datetime.now(UTC)
         created = updated = 0
         try:
+            # Serialize imports even when no matching rows exist yet.
+            self.session.execute(text("LOCK TABLE attractions IN SHARE ROW EXCLUSIVE MODE"))
             existing = {
                 natural_key(row.name, row.city): row
                 for row in self.repository.by_keys(keys, lock=True)
@@ -85,7 +88,7 @@ class AttractionService:
                 if attraction is None:
                     self.repository.add(Attraction(**values))
                     created += 1
-                else:
+                elif any(getattr(attraction, field) != value for field, value in values.items()):
                     for field, value in values.items():
                         setattr(attraction, field, value)
                     attraction.updated_at = now
