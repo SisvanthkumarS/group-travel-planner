@@ -424,7 +424,7 @@ class AiChatService:
                 )
                 content += _draft_note(problems)
             elif reply.draft is not None:
-                reply.draft = PlaceMatcher(self.session).pin(reply.draft)
+                reply.draft = PlaceMatcher(self.session).pin(reply.draft, trip)
                 draft = self.repository.add_draft(
                     AiChatDraft(
                         message_id=assistant_id,
@@ -602,7 +602,7 @@ class AiChatService:
                         ) from exc
                     self._validate_draft_overlaps(trip.trip_id, content)
                     proposals = ActivityService(self.session).add_pending_proposals(
-                        trip, PlaceMatcher(self.session).located(content), current_user_id
+                        trip, PlaceMatcher(self.session).located(content, trip), current_user_id
                     )
                     proposal_ids = [proposal.proposal_id for proposal in proposals]
                     self.repository.add_proposal_links(draft_id, proposal_ids)

@@ -1,7 +1,7 @@
 import re
 from collections.abc import Sequence
 
-from sqlalchemy import case, func, or_, select, tuple_
+from sqlalchemy import and_, case, func, literal, or_, select, tuple_
 from sqlalchemy.orm import Session
 
 from backend.app.models.attraction import Attraction
@@ -14,6 +14,16 @@ def _escape_like(text: str) -> str:
 def compact(text: str) -> str:
     """Letters and digits only, lower case: "9/11 Memorial" -> "911memorial"."""
     return re.sub(r"[^0-9a-z]", "", text.lower())
+
+
+_LEADING_THE = r"^\s*the\s+"
+# Shortest name that may match inside a longer one, so "Park" never does.
+MIN_CONTAINED_KEY = 6
+
+
+def place_key(text: str) -> str:
+    """compact() without a leading "The": "The Met Cloisters" -> "metcloisters"."""
+    return compact(re.sub(_LEADING_THE, "", text.lower()))
 
 
 def natural_key(name: str, city: str | None) -> tuple[str, str]:
@@ -92,15 +102,33 @@ class AttractionRepository:
             query = query.limit(limit)
         return list(self.session.scalars(query))
 
-    def by_names(self, names: Sequence[str]) -> list[Attraction]:
-        """Active attractions named like one of `names`, ignoring case, spaces and punctuation."""
-        keys = {compact(name) for name in names} - {""}
+    def place_candidates(self, keys: Sequence[str]) -> list[Attraction]:
+        """Active attractions whose place_key() equals one of `keys`, appears inside
+        one, or contains one: "Guggenheim Museum" finds "Solomon R. Guggenheim Museum".
+        The caller decides which candidate, if any, is really the same place."""
+        keys = sorted({key for key in keys if key})
         if not keys:
             return []
-        name_key = func.regexp_replace(func.lower(Attraction.name), "[^0-9a-z]", "", "g")
+        name_key = func.regexp_replace(
+            func.regexp_replace(func.lower(Attraction.name), _LEADING_THE, ""),
+            "[^0-9a-z]",
+            "",
+            "g",
+        )
+        # Keys hold only letters and digits, so they are safe inside LIKE patterns.
+        conditions = [name_key.in_(keys)]
+        for key in keys:
+            conditions.append(
+                and_(
+                    func.length(name_key) >= MIN_CONTAINED_KEY,
+                    literal(key).contains(name_key),
+                )
+            )
+            if len(key) >= MIN_CONTAINED_KEY:
+                conditions.append(name_key.contains(key))
         query = (
             select(Attraction)
-            .where(Attraction.is_active.is_(True), name_key.in_(keys))
+            .where(Attraction.is_active.is_(True), or_(*conditions))
             .order_by(Attraction.attraction_id)
         )
         return list(self.session.scalars(query))

@@ -48,6 +48,15 @@ BASE = {
         ({"latitude": "north", "longitude": 1}, (None, None)),
         ({"latitude": True, "longitude": 1}, (None, None)),
         ({"latitude": float("nan"), "longitude": 1}, (None, None)),
+        # Other ways models write a position.
+        ({"lat": 40.78, "lng": -73.96}, (40.78, -73.96)),
+        ({"lat": 40.78, "lon": -73.96}, (40.78, -73.96)),
+        ({"coordinates": {"lat": 40.78, "lng": -73.96}}, (40.78, -73.96)),
+        ({"coordinates": {"latitude": 40.78, "longitude": -73.96}}, (40.78, -73.96)),
+        ({"coordinates": [40.78, -73.96]}, (40.78, -73.96)),
+        ({"coordinates": "40.78, -73.96"}, (40.78, -73.96)),
+        ({"coordinates": [40.78]}, (None, None)),
+        ({"latitude": None, "longitude": None, "lat": 1.5, "lng": 2.5}, (1.5, 2.5)),
     ],
 )
 def test_bad_coordinates_are_dropped_not_rejected(given, expected):
@@ -221,3 +230,103 @@ def test_accepted_draft_keeps_map_details_and_uses_curated_positions(data):
         ),
         ("Pier 17", None, 40.7056, -74.0019, "A pier with shops and views."),
     ]
+
+
+def _activity(location, title="Visit", lat=None, lng=None):
+    return AiChatDraftActivity.model_validate(
+        BASE
+        | {
+            "title": title,
+            "location": location,
+            "latitude": lat,
+            "longitude": lng,
+            "place_summary": "AI words.",
+        }
+    )
+
+
+def _pins(session, trip, *activities):
+    kind = "PROPOSAL" if len(activities) == 1 else "ITINERARY"
+    draft = AiChatDraftContent(kind=kind, proposals=list(activities))
+    return PlaceMatcher(session).match(draft, trip)
+
+
+def test_curated_position_wins_and_ai_position_fills_the_gaps(data):
+    session, ids = data
+    trip = session.get(Trip, ids["trip"])
+    tag = ids["name"].split()[-1]
+    museum = Attraction(
+        name=f"The Solomon {tag} Museum",
+        city=ids["city"],
+        latitude=40.75,
+        longitude=-74.05,
+        summary="Curated museum.",
+    )
+    session.add(museum)
+    session.flush()
+    name = ids["name"]
+    found = _pins(
+        session,
+        trip,
+        # Leading "The" and punctuation do not matter; no AI position needed.
+        _activity(f"Solomon {tag} Museum!"),
+        # The curated name inside a longer location, near the AI's position.
+        _activity(f"{name} observation deck, Manhattan", lat=40.702, lng=-74.011),
+        # The same partial match, but the AI puts it far away: not ours.
+        _activity(f"{name} observation deck", lat=40.9, lng=-74.3),
+        # A shortened name inside the curated one, confirmed by position.
+        _activity(f"{tag} Museum", lat=40.751, lng=-74.049),
+        # ...but without a position it could be anything, so it is left alone.
+        _activity(f"{tag} Museum"),
+        # A title that only mentions the place does not pin the activity.
+        _activity("Riverside walk", title=f"Walk from {name} to the river"),
+        # Same name, other side of the world.
+        _activity(name, lat=-33.86, lng=151.21),
+        # Not curated: the AI's own position stays.
+        _activity("Pier 17", lat=40.7056, lng=-74.0019),
+    )
+    assert [item.attraction_id for item in found] == [
+        museum.attraction_id,
+        ids["attraction"],
+        None,
+        museum.attraction_id,
+        None,
+        None,
+        None,
+        None,
+    ]
+    first = found[0].activity
+    assert (first.location, first.latitude, first.longitude, first.place_summary) == (
+        museum.name,
+        40.75,
+        -74.05,
+        "Curated museum.",
+    )
+    kept = found[-1].activity
+    assert (kept.location, kept.latitude, kept.longitude, kept.place_summary) == (
+        "Pier 17",
+        40.7056,
+        -74.0019,
+        "AI words.",
+    )
+    assert (found[6].activity.latitude, found[6].activity.longitude) == (-33.86, 151.21)
+
+
+def test_without_a_position_the_destination_decides_between_same_names(data):
+    session, ids = data
+    trip = session.get(Trip, ids["trip"])
+    twin = Attraction(
+        name=ids["name"],
+        city=f"{ids['city']} Abroad",
+        latitude=48.85,
+        longitude=2.35,
+        summary="Same name, another city.",
+    )
+    session.add(twin)
+    session.flush()
+    try:
+        [found] = _pins(session, trip, _activity(ids["name"]))
+        assert found.attraction_id == ids["attraction"]
+    finally:
+        session.delete(twin)
+        session.flush()

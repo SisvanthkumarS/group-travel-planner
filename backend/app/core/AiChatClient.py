@@ -81,12 +81,14 @@ include exactly these nine fields:
   such as "2030-07-12T10:00:00-04:00".
 - "ends_at": An ISO 8601 datetime string in the same format, strictly later
   than "starts_at".
-- "latitude" and "longitude": The venue's position in decimal degrees as JSON
-  numbers, such as 40.7829 and -73.9654, so it can be shown on a map. When the
-  place is in "saved_places", use its exact "name" as "location" and copy its
-  coordinates. Otherwise give the venue's real coordinates only if you are
-  confident of them; use null for both when unsure or when the activity has no
-  single place, such as a walking tour across a neighbourhood. Never invent them.
+- "latitude" and "longitude": Required for every activity at a specific venue.
+  The venue's position in decimal degrees as top-level JSON numbers with at
+  least four decimals, such as 40.7829 and -73.9654, so it can be shown on a
+  map. When the place is in "saved_places", use its exact "name" as "location"
+  and copy its coordinates. For any other venue, give your best known
+  coordinates of its entrance or centre; an approximate position is far more
+  useful than none. Use null for both only when the activity has no single
+  place, such as a walking tour across a neighbourhood.
 - "place_summary": One or two factual sentences introducing the place itself
   (what it is and why it is known), at most 300 characters, in the user's
   language. This is different from "description", which describes the group's
