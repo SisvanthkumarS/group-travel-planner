@@ -113,7 +113,7 @@ services:
         '/app/certs/privkey.pem',
       ]
     environment:
-      VITE_API_URL: ${VITE_API_URL:-https://group-travel-planner.cloud/api/v1}
+      VITE_API_URL: ${VITE_API_URL:-"https://localhost:8000"}
     volumes:
       - ./certs:/app/certs:ro
     ports:

@@ -276,11 +276,12 @@ class PlannerUI:
             self.bi.sleep("1s")
 
     def _button(self, name, root=""):
-        selector = (
-            'button[aria-label="Close"]'
-            if name == "Close"
-            else f'button:text-is("{name}")'
-        )
+        if name == "Open poll":
+            selector = 'button:is(:text-is("Open poll"), :text-is("Open poll anyway"))'
+        elif name == "Close":
+            selector = 'button[aria-label="Close"]'
+        else:
+            selector = f'button:text-is("{name}")'
         return f"{root} >> css={selector}" if root else f"css={selector}"
 
     def _click(self, name, root=""):
