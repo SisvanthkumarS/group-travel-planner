@@ -82,7 +82,8 @@ implementation details are in [docs/architecture.md](docs/architecture.md).
 This is the recommended setup for grading from a clean clone. Install Git and
 Docker with Docker Compose v2 (with `include` support), and make sure Docker is
 running. Node.js, pnpm, uv, and Python do not need to be installed on the host
-for this container-based setup. Ensure ports 5173, 8000, 5432, and 6379 are free.
+for this container-based setup. With the supplied Docker settings, host ports
+3000, 8000, 5432, and 6379 must be available.
 The PostgreSQL/PostGIS service uses a Linux AMD64 image; non-AMD64 hosts may
 require Docker's AMD64 emulation support.
 
@@ -97,62 +98,68 @@ For final grading, check out the final release tag listed on the
 [Releases page](https://github.com/SisvanthkumarS/group-travel-planner/releases)
 before proceeding.
 
-### 2. Create local environment files
+### 2. Configure Docker Compose
 
-On macOS/Linux (or Git Bash):
+From the repository root, copy the Docker environment template if you do not already have `docker/.env`:
 
 ```sh
-cp .env.example .env
 cp docker/.env.example docker/.env
 ```
 
-On Windows PowerShell:
+In Windows PowerShell, use `Copy-Item docker/.env.example docker/.env`.
+For this localhost setup, set the following values in `docker/.env`:
 
-```powershell
-Copy-Item .env.example .env
-Copy-Item docker/.env.example docker/.env
+```dotenv
+POSTGRES_PORT=5432
+VITE_API_URL=https://localhost:8000/api/v1
 ```
 
-These commands assume a clean clone. Do not overwrite existing local environment
-files. The templates provide disposable development settings; keep `APP_ENV=development`
-in `docker/.env` to enable demo data. No real API or SMTP credentials are required
-for the core trip, proposal, voting, and itinerary workflows. Optional provider
-credentials belong only in the ignored local environment files, never in Git.
+The frontend uses this API URL in the browser. The Compose backend allows
+`https://localhost:3000` as the frontend origin. Keep credentials in the ignored
+environment file. The core trip and voting workflows can run without SMTP or AI credentials.
 
-### 3. Start the application
-
-Run from the repository root (same commands on Windows, macOS, and Linux):
+### 3. Start the HTTPS application
 
 ```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml up -d --build
-docker compose --env-file docker/.env -f docker/compose.dev.yml ps
+docker compose --env-file docker/.env -f docker/compose.production.yml up -d
+docker compose --env-file docker/.env -f docker/compose.production.yml ps -a
 ```
 
-The development configuration starts PostgreSQL and Redis, builds the backend,
-applies Alembic migrations, initializes curated attractions and development demo
-data, and starts FastAPI and the Vite frontend. Wait until the backend is healthy
-and the frontend is ready. The first build requires internet access to download
-images and dependencies.
+[Production Compose](docker/compose.production.yml) uses published frontend and backend
+images and includes the [database and Redis services](docker/compose.base.yml).
+The one-shot `localhost-tls` service generates a self-signed localhost certificate in
+`docker/certs/`. An exit code of 0 for that service is expected. The backend runs
+migrations and imports curated attractions before serving the API.
 
-- Application: <http://localhost:5173>
-- API documentation: <http://localhost:8000/docs>
+| Service            | Address from the Docker host               | Address inside the Compose network |
+| ------------------ | ------------------------------------------ | ---------------------------------- |
+| Frontend           | <https://localhost:3000>                   | `frontend:3000` (HTTPS)            |
+| FastAPI            | <https://localhost:8000/docs> (Swagger UI) | `backend:8000` (HTTPS)             |
+| PostgreSQL/PostGIS | `localhost:5432`                           | `postgres:5432` (PostgreSQL)       |
+| Redis              | `localhost:6379`                           | `redis:6379` (Redis)               |
 
-If a service fails to start, inspect its logs:
+Keep `POSTGRES_PORT=5432` for this stack. The base file publishes
+`${POSTGRES_PORT:-5432}:5432`, but the production backend also uses
+`POSTGRES_PORT` to connect to the database inside the network.
+
+### 4. Open the application
+
+Open <https://localhost:8000/docs> and <https://localhost:3000> in the browser.
+For this local self-signed certificate, you may need to acknowledge the browser
+warning on both origins before sign-in works. Register a traveler account to try
+the app. This Compose file sets `APP_ENV=production`, so startup skips the
+development demo accounts.
+
+If the API is still starting or sign-in fails, check the container logs:
 
 ```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml logs --tail=100 backend frontend
+docker compose --env-file docker/.env -f docker/compose.production.yml logs --tail=100 localhost-tls backend frontend
 ```
-
-### 4. Explore the demo data
-
-Sign in with username `demo.traveler` and the disposable development password
-`TravelDemo2026!`. See the Development section below for the companion accounts
-and a grader walkthrough. These accounts are for local development only.
 
 ### 5. Stop the application
 
 ```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml down
+docker compose --env-file docker/.env -f docker/compose.production.yml down
 ```
 
 The database and Redis volumes persist unless explicitly removed.
@@ -173,8 +180,7 @@ cp docker/.env.example docker/.env
 ```
 
 On PowerShell, use `Copy-Item .env.example .env`. Keep existing local environment
-values if you already have `.env`. The first `pnpm run dev` creates
-`docker/.env` from `docker/.env.example` if needed; existing values are preserved.
+values if you already have `.env`. Use the explicit Compose commands in the Docker quick start for the HTTPS stack.
 `pnpm install --frozen-lockfile` installs Husky hooks.
 Ensure `uv` and Node are on PATH in the terminal or Git client used for commits.
 
@@ -189,71 +195,45 @@ Logout clears both cookies and deletes the current refresh session. A copied
 access JWT remains valid until expiry; it is not blacklisted. An existing user
 must log in once after upgrading to obtain both new cookies.
 
-Set `REDIS_URL` for processes on the host and `REDIS_URL_DOCKER` for the backend
-container. For a remote server, both can use the same URL. Keep credentials in
-ignored `.env` files, never documentation or Git. Use `rediss://` if the server
-provides TLS. Redis errors return 503 for login/renewal; valid access JWTs continue
-working. Logout clears cookies even if Redis is unavailable, but returns 503
-because server-side revocation could not be confirmed.
-
-The development Compose files under `docker/` include a local Redis service.
-Compose reads `docker/.env`; host processes read the root `.env`. Keep database
-credentials consistent between them. For an existing local setup, preserve the
-current credentials rather than overwriting either file. To start Redis only:
+The Docker backend connects to `redis:6379` using `REDIS_PASSWORD` from
+`docker/.env`. Host processes use `REDIS_URL` from the root `.env`. To start
+only Redis for host development:
 
 ```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml up -d redis
+docker compose --env-file docker/.env -f docker/compose.base.yml up -d redis
 ```
-
-Set `REDIS_URL_DOCKER` in `docker/.env` to use a remote Redis for authentication. After dependency or
-environment changes, rebuild/recreate the backend; source changes still reload.
-Refresh credentials stay stable within a browser session to support parallel
-requests, while Redis TTL renewals use WATCH/MULTI to avoid recreating a session
-revoked concurrently. Each browser login has an independent refresh session.
 
 ## Environment
 
 `.env.example` documents all variables; `.env` is ignored by Git. The supplied
 values are disposable local defaults, not deployment credentials.
 
-| Variable                                                             | Purpose                                                               |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `APP_NAME`, `APP_ENV`                                                | API title and application environment                                 |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Local database configuration and published port                       |
-| `DATABASE_URL`                                                       | SQLAlchemy/psycopg connection URL for host processes                  |
-| `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`     | JWT signing key, permitted algorithm, and access-token lifetime       |
-| `JWT_COOKIE_NAME`, `JWT_COOKIE_SECURE`                               | Cookie name and HTTPS-only flag; enable Secure for HTTPS deployments  |
-| `CORS_ORIGINS`                                                       | JSON array of explicit trusted browser origins for CORS and CSRF      |
-| `POLL_SCHEDULER_ENABLED`                                             | Enable automatic poll closure; defaults to `true`                     |
-| `POLL_SCHEDULER_INTERVAL_SECONDS`                                    | Deadline scan interval; defaults to `5` seconds                       |
-| `VITE_API_URL`                                                       | Public frontend API base URL, normally `http://localhost:8000/api/v1` |
+| Variable                                                             | Purpose                                                                        |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `APP_NAME`, `APP_ENV`                                                | API title and application environment                                          |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Local database configuration and published port                                |
+| `DATABASE_URL`                                                       | SQLAlchemy/psycopg connection URL for host processes                           |
+| `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`     | JWT signing key, permitted algorithm, and access-token lifetime                |
+| `JWT_COOKIE_NAME`, `JWT_COOKIE_SECURE`                               | Cookie name and HTTPS-only flag; enable Secure for HTTPS deployments           |
+| `CORS_ORIGINS`                                                       | JSON array of explicit trusted browser origins for CORS and CSRF               |
+| `POLL_SCHEDULER_ENABLED`                                             | Enable automatic poll closure; defaults to `true`                              |
+| `POLL_SCHEDULER_INTERVAL_SECONDS`                                    | Deadline scan interval; defaults to `5` seconds                                |
+| `VITE_API_URL`                                                       | Public frontend API base URL, `https://localhost:8000/api/v1` for Docker HTTPS |
 
-Additional settings: `REDIS_URL`, `REDIS_URL_DOCKER`, `REDIS_KEY_PREFIX`,
+Additional settings: `REDIS_URL`, `REDIS_KEY_PREFIX`,
 `REDIS_TIMEOUT_SECONDS`, `JWT_REFRESH_COOKIE_NAME`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS`,
 `JWT_SESSION_MAX_DAYS`, and `JWT_REFRESH_WINDOW_SECONDS`. See `.env.example`.
 
-The production frontend image reads `VITE_API_URL` when the container starts,
-so the same image can be reused across environments without rebuilding:
+The frontend entrypoint writes `VITE_API_URL` to `dist/runtime-config.js` when
+the container starts. After editing the URL in `docker/.env`, apply it with:
 
-```bash
-docker run --rm -p 3000:3000 \
-  -e VITE_API_URL=http://3.12.166.194:8000/api/v1 \
-  hubertchang/course:frontend-latest
+```sh
+docker compose --env-file docker/.env -f docker/compose.production.yml up -d --force-recreate frontend
 ```
 
-With production Compose, set `VITE_API_URL` in the file passed to `--env-file`,
-then recreate the frontend container. The entrypoint generates
-`dist/runtime-config.js` before serving the app, and that file is served with
-`Cache-Control: no-store`. Only this public API URL is exposed. If omitted,
-the container defaults to `http://localhost:8000/api/v1`. Local Vite development
-continues to use `import.meta.env.VITE_API_URL`. The backend's `CORS_ORIGINS`
-must allow the actual frontend origin, including its scheme and port.
-
-Compose sets the backend database hostname to `postgres` and internal port to `5432`. If you change the database
-credentials or port, update the host `DATABASE_URL` too. URL-encode special
-characters in connection URL credentials. Never put secrets in `VITE_*` values.
-Use independently generated secrets and a deployment-specific configuration for
-any deployed environment; the Compose setup is for development.
+Use a browser-reachable HTTPS API URL including `/api/v1`. For a public deployment,
+configure a certificate for the public hostname and set the backend's
+`CORS_ORIGINS` to the actual frontend origin. Keep secrets out of `VITE_*` values.
 
 ## Development
 
@@ -275,75 +255,35 @@ await apiRequest('/auth/logout', { method: 'POST', auth: false });
 CLI clients must also send the header. Safe requests and CORS preflights do not
 need it. The HttpOnly session cookie retains its `SameSite=Lax` protection.
 
-For local application development, start PostgreSQL separately, configure the
-root `.env`, and apply migrations before starting FastAPI. Then run the backend
-and frontend in separate terminals:
+### Run the development servers on the host
+
+For hot reload, start the database services in Docker and run FastAPI and Vite on
+the host. Use the root `.env.example` for host settings and match its database
+and Redis credentials to `docker/.env`.
 
 ```sh
-pnpm run db:migrate
-pnpm run dev:backend
-pnpm run dev:frontend
-```
-
-For Docker development, run:
-
-```sh
-pnpm run dev
-```
-
-After migrations, the development backend synchronizes demo accounts and trips.
-Sign in at <http://localhost:5173> with the teacher account:
-
-| Username        | Password          |
-| --------------- | ----------------- |
-| `demo.traveler` | `TravelDemo2026!` |
-
-The three companion accounts are `maya.chen`, `leo.martin`, and `nina.patel`;
-they use the same demo password. The teacher organizes **New York City Getaway**
-and is a member of **Montreal Food and Arts Weekend**, which Maya organizes.
-Both trips have several members, proposals at different stages, and shared chat
-messages. Approved activities appear on their itineraries. Demo data is only
-created or updated when `APP_ENV=development`; backend startup skips it in other
-environments. Restart the backend to synchronize seed changes with an existing
-development database. The backend image is built on first use; rebuild it after
-dependency or startup-script changes.
-This starts PostgreSQL and Redis, runs Alembic migrations once the database is
-healthy, then starts FastAPI and Vite with hot reload. Open the frontend at
-<http://localhost:5173>. Source edits under `frontend/src` and `backend/app` reload
-automatically. Rebuild the backend after dependency changes. Stop with
-`docker compose --env-file docker/.env -f docker/compose.dev.yml stop`;
-the database volume persists. Use the same Compose file, environment file, and
-project name for subsequent commands; removing database volumes deletes their data.
-
-The local PyCharm `Docker - Full Stack` launcher must use
-`docker/compose.dev.yml` and `docker/.env`, not the removed root `compose.yaml`.
-Start with the same Compose project name on every run to reuse the database volume.
-The backend now runs the image's migration/Uvicorn startup script instead of
-`sleep infinity`. Frontend dependencies use container volumes so Linux binaries
-do not overwrite the host's node_modules. Rebuild backend dependencies with:
-
-```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml build backend
-```
-
-To run application processes directly, start PostgreSQL separately (or run
-`docker compose --env-file docker/.env -f docker/compose.dev.yml up -d postgres`), then use separate terminals:
-
-```sh
-cp docker/.env.example docker/.env
 docker compose --env-file docker/.env -f docker/compose.base.yml up -d
+pnpm run db:migrate
 ```
 
-On PowerShell, use `Copy-Item docker/.env.example docker/.env`. Preserve existing
-values if the file already exists. The base configuration starts PostgreSQL and
-Redis; the current FastAPI activity workflow does not require Redis.
+Run `pnpm run dev:backend` and `pnpm run dev:frontend` in separate terminals.
+The host development servers use HTTP: Vite at <http://localhost:5173> and
+FastAPI at <http://localhost:8000/docs>. For the Docker HTTPS setup, use the
+[Docker quick start](#quick-start-docker-only).
 
-`pnpm run dev` uses `docker/compose.dev.yml` and `docker/.env` to start the
-development containers in the background. The backend runs migrations and starts
-FastAPI automatically. The frontend waits for the API health check to pass.
-The Docker frontend occupies port 5173. Stop the development containers
-with `docker compose --env-file docker/.env -f docker/compose.dev.yml down`;
-volumes persist unless explicitly removed.
+The development demo seed provides the teacher account `demo.traveler` and
+companion accounts `maya.chen`, `leo.martin`, and `nina.patel`, all with
+the disposable password `TravelDemo2026!`. To load the demo for host development,
+run the following from the repository root against a migrated development
+database with `APP_ENV=development`:
+
+```sh
+uv run --project backend python backend/scripts/seed_attractions.py
+uv run --project backend python backend/scripts/seed_demo_data.py
+```
+
+The teacher organizes **New York City Getaway** and is a member of **Montreal
+Food and Arts Weekend**, organized by Maya.
 
 The API imports and serves documentation without a database connection, but
 authenticated features and the enabled deadline scheduler require a migrated
@@ -424,12 +364,12 @@ uv run --project backend alembic -c backend/alembic.ini downgrade -1
 ```
 
 Review generated migrations before applying them. In Compose, run
-`docker compose --env-file docker/.env -f docker/compose.dev.yml exec backend alembic -c /opt/app/backend/alembic.ini upgrade head` to apply additional migrations.
+`docker compose --env-file docker/.env -f docker/compose.production.yml exec backend alembic -c /opt/app/backend/alembic.ini upgrade head` to apply additional migrations.
 
 ## API documentation
 
-- Swagger UI: <http://localhost:8000/docs>
-- Generated schema: <http://localhost:8000/api/v1/openapi.json>
+- Docker HTTPS Swagger UI: <https://localhost:8000/docs>
+- Docker HTTPS schema: <https://localhost:8000/api/v1/openapi.json>
 - Checked-in schema: [docs/openapi.yaml](docs/openapi.yaml)
 
 The router is mounted under `/api/v1` and exposes 26 operations:
