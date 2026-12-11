@@ -78,13 +78,12 @@ The FastAPI backend supports:
 Request and response contracts are in [docs/openapi.yaml](docs/openapi.yaml);
 implementation details are in [docs/architecture.md](docs/architecture.md).
 
-## Quick start (Docker only, with demo data)
+## Docker quick start
 
-This is the recommended setup for grading from a clean clone. It builds the
-application from source and loads the demo data automatically. Install Git and
-Docker with Docker Compose v2 (with `include` support), and make sure Docker is
-running. Node.js, pnpm, uv, and Python do not need to be installed on the host.
-Host ports 5173, 8000, 5432, and 6379 must be available.
+[Production Compose](docker/compose.production.yml) runs the published frontend
+and backend images locally over HTTPS. Install Git and Docker with Docker Compose
+v2 (with `include` support), start Docker, and make sure host ports 3000, 8000,
+5432, and 6379 are available.
 The PostgreSQL/PostGIS service uses a Linux AMD64 image; non-AMD64 hosts (such as
 Apple Silicon Macs) run it through Docker's AMD64 emulation.
 
@@ -110,73 +109,45 @@ example values are disposable local defaults and need no changes for this setup.
 SMTP and AI credentials are optional; trips, proposals, voting, the itinerary and
 maps work without them.
 
+For local HTTPS, keep the example values for `POSTGRES_PORT` (`5432`),
+`VITE_API_URL` (`https://localhost:8000/api/v1`), and `CORS_ORIGINS`
+(`["https://localhost:3000"]`).
+
 ### 3. Start the application
 
-```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml up -d --build
-```
-
-If pnpm is installed, `pnpm run dev` runs the same command. The
-[development Compose file](docker/compose.dev.yml) starts PostgreSQL/PostGIS and
-Redis, builds the backend image, applies the Alembic migrations, imports the
-curated attractions and the demo data, and then starts FastAPI and the Vite
-frontend. The first start installs frontend dependencies inside a container and
-can take a few minutes. Check progress with:
-
-```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml ps
-docker compose --env-file docker/.env -f docker/compose.dev.yml logs --tail=50 backend frontend
-```
-
-The application is ready when the frontend log shows the Vite `Local:` address.
-
-| Service            | Address from the Docker host              |
-| ------------------ | ----------------------------------------- |
-| Frontend           | <http://localhost:5173>                   |
-| FastAPI            | <http://localhost:8000/docs> (Swagger UI) |
-| PostgreSQL/PostGIS | `localhost:5432`                          |
-| Redis              | `localhost:6379`                          |
-
-### 4. Sign in with a demo account
-
-Open <http://localhost:5173> and sign in as `demo.traveler` with the disposable
-password `TravelDemo2026!`. The companion accounts `maya.chen`, `leo.martin` and
-`nina.patel` use the same password. The demo traveler organizes **New York City
-Getaway** and is a member of **Montreal Food and Arts Weekend**, organized by
-Maya. The trips include approved, open, pending and rejected proposals, votes,
-itinerary items with map locations, and shared chat messages. Trip dates are
-generated relative to the day the stack starts. You can also register a new
-account.
-
-### 5. Stop or reset the application
-
-```sh
-docker compose --env-file docker/.env -f docker/compose.dev.yml down
-```
-
-The database and Redis volumes persist after `down`. Restarting the backend
-re-applies the demo seed, restoring the demo trips to their seeded state. To
-start again from an empty database, add `-v` to remove the volumes.
-
-### Optional: HTTPS stack with published images
-
-[Production Compose](docker/compose.production.yml) runs the published frontend
-and backend images over HTTPS on <https://localhost:3000> and
-<https://localhost:8000/docs>. It sets `APP_ENV=production`, so it does **not**
-load the demo accounts; register a new account to use it. Stop the development
-stack first, because both use port 8000. In `docker/.env`, keep
-`POSTGRES_PORT=5432` and `VITE_API_URL=https://localhost:8000/api/v1`, then run:
+From the repository root, start the stack and check its status.
 
 ```sh
 docker compose --env-file docker/.env -f docker/compose.production.yml up -d
 docker compose --env-file docker/.env -f docker/compose.production.yml ps -a
 ```
 
-The one-shot `localhost-tls` service generates a self-signed localhost
-certificate in `docker/certs/`; an exit code of 0 for that service is expected.
-Acknowledge the browser certificate warning on both origins before signing in.
-Stop the stack with
-`docker compose --env-file docker/.env -f docker/compose.production.yml down`.
+The one-shot `localhost-tls` service generates a self-signed certificate in
+`docker/certs/` and exits with code 0. To inspect application startup, run
+`docker compose --env-file docker/.env -f docker/compose.production.yml logs --tail=50 backend frontend`.
+
+| Service            | Address from the Docker host               |
+| ------------------ | ------------------------------------------ |
+| Frontend           | <https://localhost:3000>                   |
+| FastAPI            | <https://localhost:8000/docs> (Swagger UI) |
+| PostgreSQL/PostGIS | `localhost:5432`                           |
+| Redis              | `localhost:6379`                           |
+
+### 4. Register an account
+
+Open <https://localhost:8000/docs> and <https://localhost:3000> and accept the
+local certificate warning for each address. Register a new account on the
+frontend. The demo account seed only runs with `APP_ENV=development`, and this
+stack sets `APP_ENV=production`.
+
+### 5. Stop or reset the application
+
+```sh
+docker compose --env-file docker/.env -f docker/compose.production.yml down
+```
+
+The database and Redis volumes persist after `down`. To delete their data and
+start fresh on the next run, add `-v` to the command.
 
 ## Setup
 
@@ -195,7 +166,7 @@ cp docker/.env.example docker/.env
 
 On PowerShell, use `Copy-Item .env.example .env`. Keep existing local environment
 values if you already have `.env`. For the containerized setup, use the Compose commands in the
-[Docker quick start](#quick-start-docker-only-with-demo-data).
+[Docker quick start](#docker-quick-start).
 `pnpm install --frozen-lockfile` installs Husky hooks.
 Ensure `uv` and Node are on PATH in the terminal or Git client used for commits.
 
@@ -284,7 +255,7 @@ pnpm run db:migrate
 Run `pnpm run dev:backend` and `pnpm run dev:frontend` in separate terminals.
 The host development servers use HTTP: Vite at <http://localhost:5173> and
 FastAPI at <http://localhost:8000/docs>. For the containerized setup, use the
-[Docker quick start](#quick-start-docker-only-with-demo-data).
+[Docker quick start](#docker-quick-start).
 
 The development demo seed provides the teacher account `demo.traveler` and
 companion accounts `maya.chen`, `leo.martin`, and `nina.patel`, all with
@@ -379,12 +350,14 @@ uv run --project backend alembic -c backend/alembic.ini downgrade -1
 ```
 
 Review generated migrations before applying them. In Compose, run
-`docker compose --env-file docker/.env -f docker/compose.dev.yml exec backend alembic -c /opt/app/backend/alembic.ini upgrade head` to apply additional migrations.
+`docker compose --env-file docker/.env -f docker/compose.production.yml exec backend alembic -c /opt/app/backend/alembic.ini upgrade head` to apply additional migrations.
 
 ## API documentation
 
-- Development Swagger UI: <http://localhost:8000/docs>
-- Development schema: <http://localhost:8000/api/v1/openapi.json>
+- Docker Swagger UI: <https://localhost:8000/docs>
+- Docker schema: <https://localhost:8000/api/v1/openapi.json>
+- Host development Swagger UI: <http://localhost:8000/docs>
+- Host development schema: <http://localhost:8000/api/v1/openapi.json>
 - Checked-in schema: [docs/openapi.yaml](docs/openapi.yaml)
 
 The router is mounted under `/api/v1` and exposes 45 operations:
