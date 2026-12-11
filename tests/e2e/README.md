@@ -12,16 +12,20 @@ uv sync --locked
 uv run rfbrowser install chromium
 ```
 
-Run the following commands from `tests/e2e`. This full run uses a fresh accounts file so both first-time registration cases execute. The local HTTPS example accepts the development server's self-signed certificate.
+Run the following commands from `tests/e2e`. This full run uses a fresh accounts file so both first-time registration cases execute. The example uses the local Docker frontend and accepts its self-signed certificate.
 
 ```sh
 RUN_DIR="results/run-$(date +%Y%m%d-%H%M%S)"
 uv run robot --outputdir "$RUN_DIR" \
   --variable "USERS_FILE:$RUN_DIR/users.json" \
   --variable BASE_URL:https://localhost:3000 \
+  --variable HEADLESS:True \
+  --variable RECORD_VIDEO:True \
   --variable IGNORE_HTTPS_ERRORS:True \
   suites
 ```
+
+Chromium runs headless by default. This example enables video recording for each browser context and saves the recordings in `$RUN_DIR/videos/`. Set `RECORD_VIDEO:False` to run without recording (the default).
 
 Open `report.html` in the output directory for the pass, fail, and skip counts. Open `log.html` to inspect individual steps and assertion failures.
 
@@ -44,7 +48,7 @@ uv run robot --dryrun --outputdir results/dryrun suites
 
 Use a runner for each operating system you want to test. Install the dependencies and Chromium on each runner using the setup commands above. The suite detects the host OS by default and records it as **Runner OS** in the Robot report.
 
-Set `TARGET_OS` to check that a CI job is running on the intended host. Accepted values are `auto` (default), `windows`, `linux`, and `macos`. An explicit mismatch fails suite setup before opening Chromium. You can also set the `E2E_TARGET_OS` environment variable. Each command below runs on its corresponding host from `tests/e2e`:
+Set `TARGET_OS` to check that a CI job is running on the intended host. Accepted values are `auto` (default), `windows`, `linux`, and `macos`. An explicit mismatch fails suite setup before opening Chromium. To set the target through the environment, use `E2E_TARGET_OS`. Explicit Robot variables take precedence over their `E2E_` environment equivalents. Each command below runs on its corresponding host from `tests/e2e`:
 
 ```text
 uv run robot --variable TARGET_OS:windows --variable IGNORE_HTTPS_ERRORS:True --outputdir results/windows suites
