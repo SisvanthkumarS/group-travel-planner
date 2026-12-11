@@ -36,8 +36,9 @@ its documentation.
 The React frontend includes registration and sign-in, trip lists and creation,
 invitations, activity proposals, voting, and the shared itinerary. It uses the
 backend's HttpOnly JWT cookie, sends credentials and the required CSRF header,
-and synchronizes sign-out across tabs. See the integration gaps below before
-testing the complete flow.
+and synchronizes sign-out across tabs. It also includes trip editing, member
+management, the notification inbox and settings, shared AI chat, attraction and
+itinerary maps, and calendar export.
 
 The FastAPI backend supports:
 
@@ -77,92 +78,105 @@ The FastAPI backend supports:
 Request and response contracts are in [docs/openapi.yaml](docs/openapi.yaml);
 implementation details are in [docs/architecture.md](docs/architecture.md).
 
-## Quick start (Docker only)
+## Quick start (Docker only, with demo data)
 
-This is the recommended setup for grading from a clean clone. Install Git and
+This is the recommended setup for grading from a clean clone. It builds the
+application from source and loads the demo data automatically. Install Git and
 Docker with Docker Compose v2 (with `include` support), and make sure Docker is
-running. Node.js, pnpm, uv, and Python do not need to be installed on the host
-for this container-based setup. With the supplied Docker settings, host ports
-3000, 8000, 5432, and 6379 must be available.
-The PostgreSQL/PostGIS service uses a Linux AMD64 image; non-AMD64 hosts may
-require Docker's AMD64 emulation support.
+running. Node.js, pnpm, uv, and Python do not need to be installed on the host.
+Host ports 5173, 8000, 5432, and 6379 must be available.
+The PostgreSQL/PostGIS service uses a Linux AMD64 image; non-AMD64 hosts (such as
+Apple Silicon Macs) run it through Docker's AMD64 emulation.
 
-### 1. Clone the repository
+### 1. Clone the repository and check out the final release
 
 ```sh
 git clone https://github.com/SisvanthkumarS/group-travel-planner.git
 cd group-travel-planner
 ```
 
-For final grading, check out the final release tag listed on the
-[Releases page](https://github.com/SisvanthkumarS/group-travel-planner/releases)
-before proceeding.
+Then check out the final release tag shown as **Latest** on the
+[Releases page](https://github.com/SisvanthkumarS/group-travel-planner/releases),
+for example `git checkout <final-release-tag>`.
 
-### 2. Configure Docker Compose
-
-From the repository root, copy the Docker environment template if you do not already have `docker/.env`:
+### 2. Create the Docker environment file
 
 ```sh
 cp docker/.env.example docker/.env
 ```
 
-In Windows PowerShell, use `Copy-Item docker/.env.example docker/.env`.
-For this localhost setup, set the following values in `docker/.env`:
+In Windows PowerShell, use `Copy-Item docker/.env.example docker/.env`. The
+example values are disposable local defaults and need no changes for this setup.
+SMTP and AI credentials are optional; trips, proposals, voting, the itinerary and
+maps work without them.
 
-```dotenv
-POSTGRES_PORT=5432
-VITE_API_URL=https://localhost:8000/api/v1
+### 3. Start the application
+
+```sh
+docker compose --env-file docker/.env -f docker/compose.dev.yml up -d --build
 ```
 
-The frontend uses this API URL in the browser. The Compose backend allows
-`https://localhost:3000` as the frontend origin. Keep credentials in the ignored
-environment file. The core trip and voting workflows can run without SMTP or AI credentials.
+If pnpm is installed, `pnpm run dev` runs the same command. The
+[development Compose file](docker/compose.dev.yml) starts PostgreSQL/PostGIS and
+Redis, builds the backend image, applies the Alembic migrations, imports the
+curated attractions and the demo data, and then starts FastAPI and the Vite
+frontend. The first start installs frontend dependencies inside a container and
+can take a few minutes. Check progress with:
 
-### 3. Start the HTTPS application
+```sh
+docker compose --env-file docker/.env -f docker/compose.dev.yml ps
+docker compose --env-file docker/.env -f docker/compose.dev.yml logs --tail=50 backend frontend
+```
+
+The application is ready when the frontend log shows the Vite `Local:` address.
+
+| Service            | Address from the Docker host              |
+| ------------------ | ----------------------------------------- |
+| Frontend           | <http://localhost:5173>                   |
+| FastAPI            | <http://localhost:8000/docs> (Swagger UI) |
+| PostgreSQL/PostGIS | `localhost:5432`                          |
+| Redis              | `localhost:6379`                          |
+
+### 4. Sign in with a demo account
+
+Open <http://localhost:5173> and sign in as `demo.traveler` with the disposable
+password `TravelDemo2026!`. The companion accounts `maya.chen`, `leo.martin` and
+`nina.patel` use the same password. The demo traveler organizes **New York City
+Getaway** and is a member of **Montreal Food and Arts Weekend**, organized by
+Maya. The trips include approved, open, pending and rejected proposals, votes,
+itinerary items with map locations, and shared chat messages. Trip dates are
+generated relative to the day the stack starts. You can also register a new
+account.
+
+### 5. Stop or reset the application
+
+```sh
+docker compose --env-file docker/.env -f docker/compose.dev.yml down
+```
+
+The database and Redis volumes persist after `down`. Restarting the backend
+re-applies the demo seed, restoring the demo trips to their seeded state. To
+start again from an empty database, add `-v` to remove the volumes.
+
+### Optional: HTTPS stack with published images
+
+[Production Compose](docker/compose.production.yml) runs the published frontend
+and backend images over HTTPS on <https://localhost:3000> and
+<https://localhost:8000/docs>. It sets `APP_ENV=production`, so it does **not**
+load the demo accounts; register a new account to use it. Stop the development
+stack first, because both use port 8000. In `docker/.env`, keep
+`POSTGRES_PORT=5432` and `VITE_API_URL=https://localhost:8000/api/v1`, then run:
 
 ```sh
 docker compose --env-file docker/.env -f docker/compose.production.yml up -d
 docker compose --env-file docker/.env -f docker/compose.production.yml ps -a
 ```
 
-[Production Compose](docker/compose.production.yml) uses published frontend and backend
-images and includes the [database and Redis services](docker/compose.base.yml).
-The one-shot `localhost-tls` service generates a self-signed localhost certificate in
-`docker/certs/`. An exit code of 0 for that service is expected. The backend runs
-migrations and imports curated attractions before serving the API.
-
-| Service            | Address from the Docker host               | Address inside the Compose network |
-| ------------------ | ------------------------------------------ | ---------------------------------- |
-| Frontend           | <https://localhost:3000>                   | `frontend:3000` (HTTPS)            |
-| FastAPI            | <https://localhost:8000/docs> (Swagger UI) | `backend:8000` (HTTPS)             |
-| PostgreSQL/PostGIS | `localhost:5432`                           | `postgres:5432` (PostgreSQL)       |
-| Redis              | `localhost:6379`                           | `redis:6379` (Redis)               |
-
-Keep `POSTGRES_PORT=5432` for this stack. The base file publishes
-`${POSTGRES_PORT:-5432}:5432`, but the production backend also uses
-`POSTGRES_PORT` to connect to the database inside the network.
-
-### 4. Open the application
-
-Open <https://localhost:8000/docs> and <https://localhost:3000> in the browser.
-For this local self-signed certificate, you may need to acknowledge the browser
-warning on both origins before sign-in works. Register a traveler account to try
-the app. This Compose file sets `APP_ENV=production`, so startup skips the
-development demo accounts.
-
-If the API is still starting or sign-in fails, check the container logs:
-
-```sh
-docker compose --env-file docker/.env -f docker/compose.production.yml logs --tail=100 localhost-tls backend frontend
-```
-
-### 5. Stop the application
-
-```sh
-docker compose --env-file docker/.env -f docker/compose.production.yml down
-```
-
-The database and Redis volumes persist unless explicitly removed.
+The one-shot `localhost-tls` service generates a self-signed localhost
+certificate in `docker/certs/`; an exit code of 0 for that service is expected.
+Acknowledge the browser certificate warning on both origins before signing in.
+Stop the stack with
+`docker compose --env-file docker/.env -f docker/compose.production.yml down`.
 
 ## Setup
 
@@ -180,7 +194,8 @@ cp docker/.env.example docker/.env
 ```
 
 On PowerShell, use `Copy-Item .env.example .env`. Keep existing local environment
-values if you already have `.env`. Use the explicit Compose commands in the Docker quick start for the HTTPS stack.
+values if you already have `.env`. For the containerized setup, use the Compose commands in the
+[Docker quick start](#quick-start-docker-only-with-demo-data).
 `pnpm install --frozen-lockfile` installs Husky hooks.
 Ensure `uv` and Node are on PATH in the terminal or Git client used for commits.
 
@@ -268,8 +283,8 @@ pnpm run db:migrate
 
 Run `pnpm run dev:backend` and `pnpm run dev:frontend` in separate terminals.
 The host development servers use HTTP: Vite at <http://localhost:5173> and
-FastAPI at <http://localhost:8000/docs>. For the Docker HTTPS setup, use the
-[Docker quick start](#quick-start-docker-only).
+FastAPI at <http://localhost:8000/docs>. For the containerized setup, use the
+[Docker quick start](#quick-start-docker-only-with-demo-data).
 
 The development demo seed provides the teacher account `demo.traveler` and
 companion accounts `maya.chen`, `leo.martin`, and `nina.patel`, all with
@@ -300,8 +315,8 @@ An internal worker handles retries and checks opt-outs before sending.
 
 See the [notification API guide](docs/notifications.md), the short
 [frontend handoff](docs/frontend-notifications.md), and the
-[Hostinger/test email setup](docs/email-notifications.md). Notification UI is left
-for the frontend implementation. The explicit `POST /notifications/test-email`
+[Hostinger/test email setup](docs/email-notifications.md). The frontend provides
+the notification inbox, unread count and preference settings. The explicit `POST /notifications/test-email`
 diagnostic requires `EMAIL_TEST_ENABLED` and bypasses channel preferences.
 
 ## Trip timezones and poll deadlines
@@ -364,25 +379,28 @@ uv run --project backend alembic -c backend/alembic.ini downgrade -1
 ```
 
 Review generated migrations before applying them. In Compose, run
-`docker compose --env-file docker/.env -f docker/compose.production.yml exec backend alembic -c /opt/app/backend/alembic.ini upgrade head` to apply additional migrations.
+`docker compose --env-file docker/.env -f docker/compose.dev.yml exec backend alembic -c /opt/app/backend/alembic.ini upgrade head` to apply additional migrations.
 
 ## API documentation
 
-- Docker HTTPS Swagger UI: <https://localhost:8000/docs>
-- Docker HTTPS schema: <https://localhost:8000/api/v1/openapi.json>
+- Development Swagger UI: <http://localhost:8000/docs>
+- Development schema: <http://localhost:8000/api/v1/openapi.json>
 - Checked-in schema: [docs/openapi.yaml](docs/openapi.yaml)
 
-The router is mounted under `/api/v1` and exposes 26 operations:
+The router is mounted under `/api/v1` and exposes 45 operations:
 
 | Area             | Operations (paths relative to `/api/v1`)                                                                                                                                                                       |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Authentication   | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`                                                                                                                           |
-| Notifications    | `GET /notifications`, `GET /notifications/unread-count`, `GET/PUT /notifications/preferences`, `PATCH /notifications/{notification_id}/read`, `POST /notifications/read-all`, `POST /notifications/test-email` |
-| Trips            | `POST /trips`, `GET /trips`, `GET /trips/{trip_id}`, `DELETE /trips/{trip_id}`                                                                                                                                 |
+| Trips            | `POST /trips`, `GET /trips`, `GET/PATCH/DELETE /trips/{trip_id}`, `DELETE /trips/{trip_id}/members/{user_id}`                                                                                                  |
 | Invitations      | `POST /trips/{trip_id}/invitations`, `GET /invitations`, `PATCH /invitations`                                                                                                                                  |
-| Proposals        | `POST /trips/{trip_id}/proposals`, `GET /trips/{trip_id}/proposals`, `POST /proposals/{proposal_id}/withdraw`                                                                                                  |
+| Proposals        | `POST/GET /trips/{trip_id}/proposals`, `PUT /proposals/{proposal_id}`, `POST /proposals/{proposal_id}/withdraw`                                                                                                |
 | Polls and voting | `POST /proposals/{proposal_id}/poll`, `PUT /polls/{poll_id}/vote`, `POST /polls/{poll_id}/resolve`                                                                                                             |
-| Itinerary        | `GET /trips/{trip_id}/itinerary`, `DELETE /trips/{trip_id}/itinerary/{item_id}`                                                                                                                                |
+| Itinerary        | `GET /trips/{trip_id}/itinerary`, `GET /trips/{trip_id}/itinerary.ics`, `DELETE /trips/{trip_id}/itinerary/{item_id}`                                                                                          |
+| Shared trip chat | `GET /trips/{trip_id}/chat/context`, `GET/POST /trips/{trip_id}/chat/messages`, `POST /trips/{trip_id}/chat/ask-ai`, `PATCH /trips/{trip_id}/chat/drafts/{draft_id}`                                           |
+| Chats            | `POST/GET /trips/{trip_id}/chats`, `GET /chats/{chat_id}/context`, `GET/POST /chats/{chat_id}/messages`, `PATCH /chats/{chat_id}/drafts/{draft_id}`, `DELETE /chats/{chat_id}`                                 |
+| Notifications    | `GET /notifications`, `GET /notifications/unread-count`, `GET/PUT /notifications/preferences`, `PATCH /notifications/{notification_id}/read`, `POST /notifications/read-all`, `POST /notifications/test-email` |
+| Maps and places  | `GET /attractions`, `GET /attractions/{attraction_id}`, `GET /destinations/suggestions`                                                                                                                        |
 
 Run
 `pnpm run openapi` after changing API contracts, using the default `APP_NAME` when
@@ -434,6 +452,10 @@ consistency, the frontend build, PostgreSQL constraints, model/migration consist
 and migration upgrade/downgrade on PostgreSQL.
 CI runs the full backend suite against PostgreSQL and Redis, including activity
 and notification integration tests.
+
+The 26 Robot Framework browser end-to-end scenarios (TC01–TC26) run separately
+against a running application; see [tests/e2e/README.md](tests/e2e/README.md) for
+setup and the run command.
 
 ## Layout
 
